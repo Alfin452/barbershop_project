@@ -8,6 +8,7 @@ use App\Http\Controllers\PayrollController; // <--- Import ini
 use App\Http\Controllers\ScheduleController; // <--- Import di atas
 use App\Http\Controllers\UserController; // <--- Import di paling atas
 use App\Http\Controllers\DashboardController; // <--- Import di atas
+use App\Http\Controllers\ReportController; // <--- Import di atas
 
 Route::view('/', 'welcome');
 
@@ -50,7 +51,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/schedules/reset', [ScheduleController::class, 'destroyMonth'])->name('schedules.reset');
 
         Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
-        });
+
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/print', [ReportController::class, 'print'])->name('reports.print'); // Route Print Baru
+    });
 
     
 });
