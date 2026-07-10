@@ -6,12 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
-    protected $guarded = ['id'];
+    protected $fillable = ['invoice_code', 'user_id', 'customer_id', 'total_amount', 'pay_amount', 'change_amount'];
 
     public function user()
     {
         return $this->belongsTo(User::class);
-    } // Kasir
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+    
     public function items()
     {
         return $this->hasMany(TransactionItem::class);

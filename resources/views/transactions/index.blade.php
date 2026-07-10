@@ -13,7 +13,7 @@
                     Dashboard <span class="mx-2 text-emerald-300">/</span> Transaksi
                 </div>
                 <h2 class="font-black text-3xl tracking-tight text-slate-800">
-                    Point of <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Sales</span>
+                    Penjualan <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">(Kasir)</span>
                 </h2>
             </div>
 
@@ -37,38 +37,33 @@
     <div class="py-6" x-data="posSystem()">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            @if (session('success'))
-            <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
-                class="fixed top-5 right-5 z-50 transform transition-all duration-500"
-                x-transition:enter="translate-x-full opacity-0"
-                x-transition:enter-end="translate-x-0 opacity-100">
-                <div class="flex items-center p-4 bg-white rounded-xl shadow-2xl border-l-4 border-emerald-500">
-                    <div class="mr-3 text-emerald-500">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="font-bold text-slate-800 text-sm">Transaksi Berhasil</p>
-                        <p class="text-xs text-slate-500">{{ session('success') }}</p>
-                    </div>
-                </div>
-            </div>
-            @endif
+
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
                 <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[650px]">
 
                     <div class="p-5 border-b border-slate-100 bg-white z-20">
-                        <div class="relative group">
-                            <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors pointer-events-none">
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <div class="relative group flex-1">
+                                <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors pointer-events-none">
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </div>
+                                <input type="text" x-model="search" placeholder="Cari layanan, barang, atau scan barcode..."
+                                    class="block w-full pl-12 pr-4 py-3 border-slate-200 rounded-xl bg-slate-50 text-slate-700 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-emerald-500 transition-all font-medium text-sm">
                             </div>
-                            <input type="text" x-model="search" placeholder="Cari layanan, barang, atau scan barcode..."
-                                class="block w-full pl-12 pr-4 py-3 border-slate-200 rounded-xl bg-slate-50 text-slate-700 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-emerald-500 transition-all font-medium text-sm">
+                            <div class="w-full sm:w-48 relative">
+                                <select x-model="filterType" class="block w-full pl-4 pr-10 py-3 border-slate-200 rounded-xl bg-slate-50 text-slate-700 focus:bg-white focus:border-emerald-500 focus:ring-emerald-500 transition-all font-medium text-sm appearance-none">
+                                    <option value="all">Semua Tipe</option>
+                                    <option value="service">Hanya Jasa</option>
+                                    <option value="product">Hanya Barang</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -84,21 +79,21 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
-                                @foreach($products as $product)
-                                <tr x-show="matchSearch('{{ strtolower($product->name) }}')" class="hover:bg-emerald-50/50 transition-colors group">
+                                @foreach($mergedItems as $product)
+                                <tr x-show="matchSearch('{{ strtolower(addslashes($product->name)) }}', '{{ $product->item_type }}')" class="hover:bg-emerald-50/50 transition-colors group">
                                     <td class="px-6 py-3">
                                         <div class="font-bold text-slate-700 text-sm">{{ $product->name }}</div>
                                         <div class="text-[10px] text-slate-400 font-mono">ID: {{ $product->id }}</div>
                                     </td>
                                     <td class="px-4 py-3 text-center">
-                                        @if($product->type == 'service')
+                                        @if($product->item_type == 'service')
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-600 border border-blue-100">JASA</span>
                                         @else
                                         <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-100">BARANG</span>
                                         @endif
                                     </td>
                                     <td class="px-4 py-3 text-center font-mono text-xs">
-                                        @if($product->type == 'goods')
+                                        @if($product->item_type == 'product')
                                         <span class="{{ $product->stock <= 5 ? 'text-red-500 font-bold' : 'text-slate-600' }}">{{ $product->stock }}</span>
                                         @else
                                         <span class="text-slate-300">∞</span>
@@ -108,7 +103,7 @@
                                         {{ number_format($product->price, 0, ',', '.') }}
                                     </td>
                                     <td class="px-4 py-3 text-right">
-                                        <button @click="addToCart({{ $product->id }}, '{{ $product->name }}', {{ $product->price }})"
+                                        <button @click="addToCart({{ $product->id }}, '{{ addslashes($product->name) }}', {{ $product->price }}, '{{ $product->item_type }}')"
                                             class="p-2 bg-white border border-slate-200 text-slate-400 rounded-lg hover:bg-emerald-500 hover:border-emerald-500 hover:text-white shadow-sm transition-all transform active:scale-95">
                                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -176,7 +171,23 @@
                                 <template x-for="(item, i) in cart">
                                     <input type="hidden" :name="'cart['+i+'][qty]'" :value="item.qty">
                                 </template>
+                                <template x-for="(item, i) in cart">
+                                    <input type="hidden" :name="'cart['+i+'][item_type]'" :value="item.item_type">
+                                </template>
                                 <input type="hidden" name="total_amount" :value="totalAmount">
+
+                                <div class="mb-4">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pelanggan (Opsional)</label>
+                                        <button type="button" x-data="" x-on:click.prevent="$dispatch('open-modal', 'add-customer-modal')" class="text-[10px] font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md transition-colors">+ Tambah Baru</button>
+                                    </div>
+                                    <select name="customer_id" class="w-full border-slate-200 rounded-xl focus:ring-emerald-500 focus:border-emerald-500 text-sm py-3 bg-slate-50 text-slate-700">
+                                        <option value="">-- Pilih Pelanggan --</option>
+                                        @foreach($customers as $c)
+                                            <option value="{{ $c->id }}">{{ $c->name }} (Poin: {{ $c->points }}) - {{ $c->phone }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
                                 <div class="mb-5 relative">
                                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Uang Tunai (Rp)</label>
@@ -293,16 +304,50 @@
         </div>
     </div>
 
+    <x-modal name="add-customer-modal" focusable>
+        <div class="p-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-slate-800">Tambah Pelanggan Baru</h2>
+                <button @click="$dispatch('close')" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form method="POST" action="{{ route('customers.store') }}">
+                @csrf
+                <input type="hidden" name="from_pos" value="1">
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Nama Pelanggan</label>
+                        <input type="text" name="name" required class="w-full border-slate-200 rounded-xl focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Nomor WhatsApp / HP</label>
+                        <input type="text" name="phone" class="w-full border-slate-200 rounded-xl focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Preferensi / Catatan (Opsional)</label>
+                        <textarea name="preferences" rows="2" class="w-full border-slate-200 rounded-xl focus:ring-emerald-500 focus:border-emerald-500" placeholder="Contoh: Potongan Fade, suka dilayani Mas Andi"></textarea>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-end gap-3">
+                    <button type="button" @click="$dispatch('close')" class="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-sm">Simpan & Lanjut Kasir</button>
+                </div>
+            </form>
+        </div>
+    </x-modal>
+
     <script>
         function posSystem() {
             return {
                 search: '',
+                filterType: 'all',
                 cart: [],
                 payAmount: 0,
                 displayPayAmount: '',
 
-                addToCart(id, name, price) {
-                    let existingItem = this.cart.find(item => item.id === id);
+                addToCart(id, name, price, item_type) {
+                    let existingItem = this.cart.find(item => item.id === id && item.item_type === item_type);
                     if (existingItem) {
                         existingItem.qty++;
                     } else {
@@ -310,6 +355,7 @@
                             id: id,
                             name: name,
                             price: price,
+                            item_type: item_type,
                             qty: 1
                         });
                     }
@@ -330,8 +376,10 @@
                     return this.payAmount - this.totalAmount;
                 },
 
-                matchSearch(name) {
-                    return name.includes(this.search.toLowerCase());
+                matchSearch(name, type) {
+                    let matchesSearch = name.includes(this.search.toLowerCase());
+                    let matchesType = this.filterType === 'all' || type === this.filterType;
+                    return matchesSearch && matchesType;
                 },
                 formatNumber(num) {
                     return new Intl.NumberFormat('id-ID').format(num);

@@ -13,7 +13,7 @@
                     Dashboard <span class="mx-2 text-emerald-300">/</span> Absensi
                 </div>
                 <h2 class="font-black text-3xl tracking-tight text-slate-800">
-                    Absensi <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Kehadiran</span>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Absensi</span>
                 </h2>
             </div>
 

@@ -30,24 +30,7 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            @if (session('success') || session('error'))
-            <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
-                class="fixed top-5 right-5 z-50 transform transition-all duration-500"
-                x-transition:enter="translate-x-full opacity-0"
-                x-transition:enter-end="translate-x-0 opacity-100">
-                <div class="flex items-center p-4 bg-white rounded-xl shadow-2xl border-l-4 {{ session('success') ? 'border-emerald-500' : 'border-red-500' }}">
-                    <div class="mr-3 {{ session('success') ? 'text-emerald-500' : 'text-red-500' }}">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="font-bold text-slate-800 text-sm">{{ session('success') ? 'Berhasil' : 'Gagal' }}</p>
-                        <p class="text-xs text-slate-500">{{ session('success') ?? session('error') }}</p>
-                    </div>
-                </div>
-            </div>
-            @endif
+
 
             <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="overflow-x-auto">

@@ -11,16 +11,12 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with('latestLog.user'); // Load data user dari log terakhir
+        // Hanya ambil produk tipe barang fisik
+        $query = Product::with('latestLog.user')->where('type', 'goods');
 
-        // 1. Filter Pencarian Nama
+        // Filter Pencarian Nama
         if ($request->has('search') && $request->search != '') {
             $query->where('name', 'like', '%' . $request->search . '%');
-        }
-
-        // 2. Filter Tipe (Barang/Jasa)
-        if ($request->has('type') && $request->type != 'all') {
-            $query->where('type', $request->type);
         }
 
         $products = $query->orderBy('updated_at', 'desc')->get();
@@ -33,22 +29,20 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric',
-            'type' => 'required|in:goods,service',
             'stock' => 'nullable|integer'
         ]);
 
-        // Jika Jasa, stok otomatis 0
-        $stock = $request->type === 'service' ? 0 : ($request->stock ?? 0);
+        $stock = $request->stock ?? 0;
 
         $product = Product::create([
             'name' => $request->name,
             'price' => $request->price,
-            'type' => $request->type,
+            'type' => 'goods',
             'stock' => $stock
         ]);
 
         // Catat log awal jika ada stok barang
-        if ($request->type === 'goods' && $stock > 0) {
+        if ($stock > 0) {
             StockLog::create([
                 'product_id' => $product->id,
                 'user_id' => Auth::id(), // Siapa yang input
@@ -58,7 +52,7 @@ class ProductController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Produk/Layanan berhasil ditambahkan!');
+        return back()->with('success', 'Produk berhasil ditambahkan!');
     }
 
     // Fungsi Khusus Menambah/Mengurangi Stok
@@ -97,11 +91,20 @@ class ProductController extends Controller
     }
 
     // Hapus Produk
+    // Hapus Produk
     public function destroy($id)
     {
-        Product::destroy($id);
-        return back()->with('success', 'Produk dihapus.');
-    }
+        // 1. Cari produknya dulu
+        $product = Product::findOrFail($id);
+
+        // 2. Hapus semua riwayat stok (stock_logs) milik produk ini
+        $product->stockLogs()->delete();
+
+        // 3. Baru hapus produknya
+        $product->delete();
+
+        return back()->with('success', 'Produk berhasil dihapus beserta riwayat stoknya.');
+    }    
 
     // Tambahkan method ini di dalam class ProductController
 
@@ -110,7 +113,6 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric',
-            'type' => 'required|in:goods,service',
         ]);
 
         $product = Product::findOrFail($id);
@@ -118,7 +120,6 @@ class ProductController extends Controller
         $product->update([
             'name' => $request->name,
             'price' => $request->price,
-            'type' => $request->type,
         ]);
 
         return back()->with('success', 'Informasi produk berhasil diperbarui.');

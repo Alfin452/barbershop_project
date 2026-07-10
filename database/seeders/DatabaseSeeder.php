@@ -41,21 +41,12 @@ class DatabaseSeeder extends Seeder
             'end_time' => '22:00:00',
         ]);
 
-        // 4. Buat Produk Awal
-        // Jasa
-        Product::create([
-            'name' => 'Cukur Dewasa',
-            'price' => 35000,
-            'type' => 'service',
-            'stock' => 0
-        ]);
-
-        // Barang
-        Product::create([
-            'name' => 'Pomade Strong',
-            'price' => 75000,
-            'type' => 'goods',
-            'stock' => 50
+        // 4. Panggil Seeder Master Data
+        $this->call([
+            CategorySeeder::class,
+            ServiceSeeder::class,
+            ProductSeeder::class,
+            EquipmentSeeder::class,
         ]);
     }
 }

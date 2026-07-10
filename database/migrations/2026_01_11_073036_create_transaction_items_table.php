@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('transaction_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('transaction_id')->constrained()->onDelete('cascade');
-            $table->foreignId('product_id')->constrained();
+            $table->foreignId('product_id')->nullable()->constrained();
+            $table->foreignId('service_id')->nullable()->constrained();
             $table->integer('qty');
             $table->decimal('price', 10, 2); // Harga saat transaksi terjadi
             $table->timestamps();

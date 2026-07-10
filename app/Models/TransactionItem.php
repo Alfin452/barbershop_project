@@ -12,4 +12,14 @@ class TransactionItem extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class);
+    }
+
+    public function transaction()
+    {
+        return $this->belongsTo(Transaction::class);
+    }
 }

@@ -86,6 +86,9 @@
         <div>No: {{ $transaction->invoice_code }}</div>
         <div>Tgl: {{ $transaction->created_at->format('d/m/Y H:i') }}</div>
         <div>Kasir: {{ $transaction->user->name }}</div>
+        @if($transaction->customer_id)
+        <div>Member: {{ $transaction->customer->name }} (Poin: {{ $transaction->customer->points }})</div>
+        @endif
     </div>
 
     <div class="line"></div>
@@ -93,7 +96,13 @@
     <table>
         @foreach($transaction->items as $item)
         <tr>
-            <td colspan="3">{{ $item->product->name }}</td>
+            <td colspan="3">
+                @if($item->product_id)
+                    {{ $item->product->name }}
+                @elseif($item->service_id)
+                    {{ $item->service->name }}
+                @endif
+            </td>
         </tr>
         <tr>
             <td>{{ $item->qty }} x {{ number_format($item->price, 0, ',', '.') }}</td>

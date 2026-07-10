@@ -10,6 +10,28 @@
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <style>
+        /* Fix Flatpickr Time Picker conflict with Tailwind Forms */
+        .flatpickr-calendar input.numInput,
+        .flatpickr-calendar .flatpickr-am-pm {
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            height: auto !important;
+            line-height: inherit !important;
+            background: transparent !important;
+            display: inline-block !important;
+            width: auto !important;
+        }
+        .flatpickr-calendar .flatpickr-time {
+            height: 40px !important;
+            max-height: 40px !important;
+            border-top: 1px solid #e2e8f0 !important;
+        }
+    </style>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -36,6 +58,86 @@
             </main>
         </div>
     </div>
-</body>
 
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Global Flash Messages (Toast)
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
+
+        @if(Session::has('success'))
+            Toast.fire({
+                icon: 'success',
+                title: '{{ Session::get("success") }}'
+            });
+        @endif
+
+        @if(Session::has('error'))
+            Toast.fire({
+                icon: 'error',
+                title: '{{ Session::get("error") }}'
+            });
+        @endif
+
+        // Global Delete Confirmation
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('form').forEach(form => {
+                if (form.getAttribute('onsubmit') && form.getAttribute('onsubmit').includes('confirm')) {
+                    const originalOnsubmit = form.getAttribute('onsubmit');
+                    // Extract message from confirm('message')
+                    let match = originalOnsubmit.match(/confirm\(['"](.*?)['"]\)/);
+                    let message = match ? match[1] : 'Apakah Anda yakin ingin melakukan ini?';
+                    
+                    form.removeAttribute('onsubmit');
+                    
+                    form.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        Swal.fire({
+                            title: 'Konfirmasi',
+                            text: message,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#10b981', // emerald-500
+                            cancelButtonColor: '#94a3b8', // slate-400
+                            confirmButtonText: 'Ya, Lanjutkan!',
+                            cancelButtonText: 'Batal'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                form.submit();
+                            }
+                        });
+                    });
+                }
+            });
+        });
+
+        // Global Flatpickr Init
+        document.addEventListener('DOMContentLoaded', function() {
+            flatpickr(".datepicker", {
+                dateFormat: "Y-m-d",
+                minDate: "today",
+            });
+            flatpickr(".report-datepicker", {
+                dateFormat: "Y-m-d",
+            });
+            flatpickr(".timepicker", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                time_24hr: true,
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</body>
 </html>
