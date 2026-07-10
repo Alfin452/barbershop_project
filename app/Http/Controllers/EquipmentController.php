@@ -17,6 +17,13 @@ class EquipmentController extends Controller
         if ($request->has('category_id') && $request->category_id != '') {
             $query->where('category_id', $request->category_id);
         }
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('brand', 'like', "%{$search}%");
+            });
+        }
         
         $equipments = $query->orderBy('name', 'asc')->get();
         $categories = \App\Models\Category::orderBy('name', 'asc')->get();

@@ -39,14 +39,14 @@
                      x-transition:leave-start="opacity-100 translate-y-0"
                      x-transition:leave-end="opacity-0 -translate-y-2"
                      class="pl-12 pr-4 py-1 space-y-1" 
-                     style="display: {{ request()->routeIs('categories.*') || request()->routeIs('services.*') || request()->routeIs('products.*') || request()->routeIs('equipments.*') ? 'block' : 'none' }};">
-                    <a href="{{ route('categories.index') }}" class="block py-2 text-sm {{ request()->routeIs('categories.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Kategori</a>
-                    <a href="{{ route('equipments.index') }}" class="block py-2 text-sm {{ request()->routeIs('equipments.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Alat / Aset</a>
-                    <a href="{{ route('services.index') }}" class="block py-2 text-sm {{ request()->routeIs('services.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Layanan</a>
-                    <a href="{{ route('products.index') }}" class="block py-2 text-sm {{ request()->routeIs('products.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Produk</a>
+                     style="display: {{ request()->routeIs('categories.*') || request()->routeIs('services.*') || request()->routeIs('products.*') || request()->routeIs('equipments.*') || request()->routeIs('users.*') || request()->routeIs('customers.*') ? 'block' : 'none' }};">
                     @if(Auth::user()->role === 'admin')
                     <a href="{{ route('users.index') }}" class="block py-2 text-sm {{ request()->routeIs('users.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Karyawan</a>
                     @endif
+                    <a href="{{ route('equipments.index') }}" class="block py-2 text-sm {{ request()->routeIs('equipments.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Alat / Aset</a>
+                    <a href="{{ route('services.index') }}" class="block py-2 text-sm {{ request()->routeIs('services.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Layanan</a>
+                    <a href="{{ route('products.index') }}" class="block py-2 text-sm {{ request()->routeIs('products.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Produk</a>
+                    <a href="{{ route('categories.index') }}" class="block py-2 text-sm {{ request()->routeIs('categories.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Kategori</a>
                     <a href="{{ route('customers.index') }}" class="block py-2 text-sm {{ request()->routeIs('customers.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Pelanggan</a>
                 </div>
             </div>
