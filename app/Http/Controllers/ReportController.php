@@ -56,7 +56,7 @@ class ReportController extends Controller
                 ->orderBy('total_generated', 'desc')
                 ->get();
                 
-            $data = \App\Models\ServiceReport::with(['user', 'service', 'booking.customer'])
+            $data = \App\Models\ServiceReport::with(['user', 'service', 'booking'])
                 ->where('status', 'verified')
                 ->whereBetween('verified_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
                 ->orderBy('verified_at', 'desc')
@@ -138,7 +138,7 @@ class ReportController extends Controller
                 })
                 ->with('service')
                 ->groupBy('service_id')
-                ->orderBy('total_revenue', 'desc')
+                ->orderBy('total_qty', 'desc')
                 ->get();
             return compact('tab', 'data', 'startDate', 'endDate');
         }

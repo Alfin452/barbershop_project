@@ -6,7 +6,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @foreach($pending_bookings as $pb)
             @php
-                $bookingDate = \Carbon\Carbon::parse($pb->booking_time)->timezone('Asia/Makassar')->startOfDay();
+                $bookingDate = \Carbon\Carbon::parse($pb->booking_time)->startOfDay();
                 $today = now()->timezone('Asia/Makassar')->startOfDay();
                 $isFuture = $bookingDate->greaterThan($today);
             @endphp
@@ -15,20 +15,39 @@
                 <div class="flex justify-between items-start mb-3">
                     <div>
                         <p class="text-xs font-bold {{ $isFuture ? 'text-slate-500' : 'text-emerald-600' }}">
-                            {{ \Carbon\Carbon::parse($pb->booking_time)->timezone('Asia/Makassar')->translatedFormat('d M Y, H:i') }} WITA
+                            {{ \Carbon\Carbon::parse($pb->booking_time)->translatedFormat('d M Y, H:i') }} WITA
                         </p>
                         <h4 class="text-lg font-black text-slate-800 mt-1">{{ $pb->customer_name }}</h4>
                     </div>
                 </div>
-                <div class="mb-4 space-y-1">
-                    <p class="text-sm text-slate-600">
-                        <span class="font-bold">Layanan:</span> 
-                        {{ is_array($pb->services) ? count($pb->services) : 0 }} item
-                    </p>
-                    <p class="text-sm text-slate-600">
-                        <span class="font-bold">Produk:</span> 
-                        {{ is_array($pb->products) ? count($pb->products) : 0 }} item
-                    </p>
+                <div class="mb-4 space-y-3">
+                    @if(is_array($pb->services) && count($pb->services) > 0)
+                        <div>
+                            <p class="text-sm font-bold text-slate-700 mb-1">Layanan:</p>
+                            <ul class="list-disc pl-4 text-sm text-slate-600 marker:text-emerald-500">
+                                @foreach($pb->services as $serviceId)
+                                    @php $serviceName = \App\Models\Service::find($serviceId)->name ?? 'Layanan Dihapus'; @endphp
+                                    <li>{{ $serviceName }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @else
+                        <div>
+                            <p class="text-sm text-slate-500 italic">Tidak ada layanan</p>
+                        </div>
+                    @endif
+
+                    @if(is_array($pb->products) && count($pb->products) > 0)
+                        <div>
+                            <p class="text-sm font-bold text-slate-700 mb-1">Produk:</p>
+                            <ul class="list-disc pl-4 text-sm text-slate-600 marker:text-emerald-500">
+                                @foreach($pb->products as $productId)
+                                    @php $productName = \App\Models\Product::find($productId)->name ?? 'Produk Dihapus'; @endphp
+                                    <li>{{ $productName }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 </div>
                 @if($isFuture)
                     <button type="button" class="w-full bg-slate-100 text-slate-400 border border-slate-200 text-sm font-bold py-2.5 rounded-xl cursor-not-allowed shadow-sm" disabled>

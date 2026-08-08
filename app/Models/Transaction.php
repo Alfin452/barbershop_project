@@ -22,4 +22,9 @@ class Transaction extends Model
     {
         return $this->hasMany(TransactionItem::class);
     }
+    
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
+    }
 }

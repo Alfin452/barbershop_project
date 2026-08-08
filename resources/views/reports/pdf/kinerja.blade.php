@@ -66,7 +66,7 @@
                         @foreach($reports as $rep)
                         <tr>
                             <td class="py-2 px-3 text-xs">{{ \Carbon\Carbon::parse($rep->verified_at)->format('d/m/y H:i') }}</td>
-                            <td class="py-2 px-3 text-xs">{{ $rep->booking->customer->name ?? 'Umum' }}</td>
+                            <td class="py-2 px-3 text-xs">{{ $rep->booking->customer_name ?? 'Umum' }}</td>
                             <td class="py-2 px-3 text-xs font-medium">{{ $rep->service->name ?? '-' }}</td>
                             <td class="py-2 px-3 text-right font-bold text-emerald-600 text-xs">Rp {{ number_format($rep->price, 0, ',', '.') }}</td>
                         </tr>

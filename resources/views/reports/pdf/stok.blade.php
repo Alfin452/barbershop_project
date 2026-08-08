@@ -45,8 +45,8 @@
                     <td class="py-3 px-4 font-medium">{{ $d->name }}</td>
                     <td class="py-3 px-4 text-center text-slate-500">{{ $d->opening_stock }}</td>
                     <td class="py-3 px-4 text-center font-bold text-emerald-600">+{{ $d->in_stock }}</td>
-                    <td class="py-3 px-4 text-center font-bold text-red-500">-{{ $d->out_stock }}</td>
-                    <td class="py-3 px-4 text-center font-black {{ $d->closing_stock <= 5 ? 'text-red-500' : 'text-slate-800' }}">{{ $d->closing_stock }}</td>
+                    <td class="py-3 px-4 text-center font-bold text-red-500">{{ $d->out_stock }}</td>
+                    <td class="py-3 px-4 text-center font-black {{ $d->closing_stock <= 5 ? 'text-red-500' : 'text-slate-800' }}">{{ abs($d->closing_stock) }}</td>
                 </tr>
                 @endforeach
             </tbody>

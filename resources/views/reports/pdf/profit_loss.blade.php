@@ -64,7 +64,7 @@
                         @forelse($data['revenue_details'] as $rev)
                         <tr>
                             <td class="py-2 px-2 text-slate-500">{{ \Carbon\Carbon::parse($rev->created_at)->translatedFormat('d M Y') }}</td>
-                            <td class="py-2 px-2 font-bold">{{ $rev->customer->name ?? 'Pelanggan Umum' }}</td>
+                            <td class="py-2 px-2 font-bold">{{ $rev->booking->customer_name ?? $rev->customer->name ?? 'Pelanggan Umum' }}</td>
                             <td class="py-2 px-2 text-right font-bold text-emerald-600">Rp {{ number_format($rev->total_amount, 0, ',', '.') }}</td>
                         </tr>
                         @empty

@@ -74,7 +74,7 @@
                 <tr>
                     <td class="py-2 px-3 text-xs">{{ \Carbon\Carbon::parse($trx->created_at)->format('d/m/y H:i') }}</td>
                     <td class="py-2 px-3 font-mono text-xs text-slate-500">{{ $trx->invoice_code }}</td>
-                    <td class="py-2 px-3 font-bold text-xs">{{ $trx->customer->name ?? 'Umum' }}</td>
+                    <td class="py-2 px-3 font-bold text-xs">{{ $trx->booking->customer_name ?? $trx->customer->name ?? 'Umum' }}</td>
                     <td class="py-2 px-3 text-xs">
                         @foreach($trx->items as $item)
                             {{ $item->service->name ?? $item->product->name ?? '-' }} ({{ $item->qty }}x)<br>

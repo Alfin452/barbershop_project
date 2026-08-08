@@ -108,7 +108,7 @@
                                     <tr class="hover:bg-slate-50">
                                         <td class="px-6 py-4">{{ \Carbon\Carbon::parse($trx->created_at)->translatedFormat('d M Y H:i') }}</td>
                                         <td class="px-6 py-4 font-mono text-xs text-slate-500">{{ $trx->invoice_code }}</td>
-                                        <td class="px-6 py-4 font-bold">{{ $trx->customer->name ?? 'Pelanggan Umum' }}</td>
+                                        <td class="px-6 py-4 font-bold">{{ $trx->booking->customer_name ?? $trx->customer->name ?? 'Pelanggan Umum' }}</td>
                                         <td class="px-6 py-4">
                                             <ul class="list-disc list-inside text-xs text-slate-600">
                                                 @foreach($trx->items as $item)
@@ -202,7 +202,7 @@
                                                 @foreach($reports as $rep)
                                                 <tr class="hover:bg-slate-50">
                                                     <td class="px-6 py-3">{{ \Carbon\Carbon::parse($rep->verified_at)->translatedFormat('d M Y H:i') }}</td>
-                                                    <td class="px-6 py-3 font-medium">{{ $rep->booking->customer->name ?? 'Pelanggan Umum' }}</td>
+                                                    <td class="px-6 py-3 font-medium">{{ $rep->booking->customer_name ?? 'Pelanggan Umum' }}</td>
                                                     <td class="px-6 py-3">{{ $rep->service->name ?? 'Layanan Dihapus' }}</td>
                                                     <td class="px-6 py-3 text-right text-emerald-600 font-bold">Rp {{ number_format($rep->price, 0, ',', '.') }}</td>
                                                 </tr>
@@ -270,8 +270,8 @@
                                     <td class="px-6 py-4 font-bold">{{ $stock->name }}</td>
                                     <td class="px-6 py-4 text-center text-slate-400">{{ $stock->opening_stock }}</td>
                                     <td class="px-6 py-4 text-center text-emerald-600 font-bold">+{{ $stock->in_stock }}</td>
-                                    <td class="px-6 py-4 text-center text-red-500 font-bold">-{{ $stock->out_stock }}</td>
-                                    <td class="px-6 py-4 text-center font-black text-lg {{ $stock->closing_stock <= 5 ? 'text-red-500' : 'text-slate-800' }}">{{ $stock->closing_stock }}</td>
+                                    <td class="px-6 py-4 text-center text-red-500 font-bold">{{ $stock->out_stock }}</td>
+                                    <td class="px-6 py-4 text-center font-black text-lg {{ $stock->closing_stock <= 5 ? 'text-red-500' : 'text-slate-800' }}">{{ abs($stock->closing_stock) }}</td>
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -355,8 +355,10 @@
                         <table class="w-full text-left text-sm">
                             <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
                                 <tr>
+                                    <th class="px-6 py-4 w-16 text-center">#</th>
                                     <th class="px-6 py-4">Nama Pelanggan</th>
                                     <th class="px-6 py-4">No. HP</th>
+                                    <th class="px-6 py-4">Alamat</th>
                                     <th class="px-6 py-4 text-center">Total Kunjungan</th>
                                     <th class="px-6 py-4 text-right">Total Belanja</th>
                                 </tr>
@@ -463,7 +465,7 @@
                                 <tr>
                                     <td class="px-6 py-4 font-bold">{{ $mov->product->name ?? 'Barang Terhapus' }}</td>
                                     <td class="px-6 py-4 text-center text-emerald-600 font-bold">+{{ $mov->total_in }}</td>
-                                    <td class="px-6 py-4 text-center text-red-500 font-bold">-{{ $mov->total_out }}</td>
+                                    <td class="px-6 py-4 text-center text-red-500 font-bold">{{ $mov->total_out }}</td>
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -620,7 +622,7 @@
                                             @forelse($data['revenue_details'] as $rev)
                                             <tr class="hover:bg-slate-50">
                                                 <td class="px-6 py-3 text-xs text-slate-500">{{ \Carbon\Carbon::parse($rev->created_at)->translatedFormat('d M Y') }}</td>
-                                                <td class="px-6 py-3 font-bold">{{ $rev->customer->name ?? 'Pelanggan Umum' }} <br><span class="text-xs font-normal text-slate-400">{{ $rev->invoice_code }}</span></td>
+                                                <td class="px-6 py-3 font-bold">{{ $rev->booking->customer_name ?? $rev->customer->name ?? 'Pelanggan Umum' }} <br><span class="text-xs font-normal text-slate-400">{{ $rev->invoice_code }}</span></td>
                                                 <td class="px-6 py-3 text-right font-bold text-emerald-600">Rp {{ number_format($rev->total_amount, 0, ',', '.') }}</td>
                                             </tr>
                                             @empty

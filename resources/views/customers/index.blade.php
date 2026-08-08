@@ -135,6 +135,11 @@
                         <label class="block text-sm font-bold text-slate-700 mb-1">Nomor WhatsApp / HP</label>
                         <input type="text" name="phone" value="{{ $item->phone }}" class="w-full border-slate-200 rounded-xl focus:ring-emerald-500 focus:border-emerald-500">
                     </div>
+                    
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Alamat (Opsional)</label>
+                        <textarea name="address" rows="2" class="w-full border-slate-200 rounded-xl focus:ring-emerald-500 focus:border-emerald-500" placeholder="Contoh: Jl. Sudirman No. 123">{{ $item->address }}</textarea>
+                    </div>
 
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">Poin Loyalitas</label>
@@ -174,6 +179,11 @@
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">Nomor WhatsApp / HP</label>
                         <input type="text" name="phone" class="w-full border-slate-200 rounded-xl focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Alamat (Opsional)</label>
+                        <textarea name="address" rows="2" class="w-full border-slate-200 rounded-xl focus:ring-emerald-500 focus:border-emerald-500" placeholder="Contoh: Jl. Sudirman No. 123"></textarea>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">Preferensi / Catatan (Opsional)</label>

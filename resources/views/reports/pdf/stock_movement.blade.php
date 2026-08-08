@@ -39,7 +39,7 @@
                 <tr class="hover:bg-slate-50 transition-colors">
                     <td class="py-3 px-4 font-bold">{{ $mov->product->name ?? 'Barang Terhapus' }}</td>
                     <td class="py-3 px-4 text-center text-emerald-600 font-bold">+{{ $mov->total_in }}</td>
-                    <td class="py-3 px-4 text-center text-red-500 font-bold">-{{ $mov->total_out }}</td>
+                    <td class="py-3 px-4 text-center text-red-500 font-bold">{{ $mov->total_out }}</td>
                 </tr>
                 @endforeach
             </tbody>

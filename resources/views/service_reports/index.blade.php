@@ -8,13 +8,7 @@
                 <p class="text-slate-500 text-sm hidden md:block">
                     {{ Auth::user()->role === 'admin' ? 'Setujui atau tolak laporan pekerjaan yang disubmit oleh karyawan.' : 'Catat pekerjaan/layanan yang baru saja Anda selesaikan.' }}
                 </p>
-                
                 @if(Auth::user()->role !== 'admin')
-                <button onclick="document.getElementById('addReportModal').classList.remove('hidden')" 
-                    class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 whitespace-nowrap">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    Input Pekerjaan
-                </button>
                 @endif
             </div>
 
@@ -41,38 +35,6 @@
     </div>
 
     @if(Auth::user()->role !== 'admin')
-    <!-- Modal Input Pekerjaan -->
-    <div id="addReportModal" class="fixed inset-0 z-50 hidden bg-emerald-900/40 backdrop-blur-sm overflow-y-auto h-full w-full flex items-center justify-center">
-        <div class="relative w-full max-w-md mx-4 bg-white rounded-2xl shadow-xl border border-emerald-100">
-            <div class="flex items-center justify-between p-5 border-b border-emerald-50">
-                <h3 class="text-lg font-black text-emerald-900">Input Pekerjaan</h3>
-                <button onclick="document.getElementById('addReportModal').classList.add('hidden')" class="text-emerald-400 hover:text-emerald-600 hover:bg-emerald-50 p-1.5 rounded-lg transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            
-            <form action="{{ route('service-reports.store') }}" method="POST" class="p-5">
-                @csrf
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold text-emerald-900 mb-1.5">Pilih Layanan</label>
-                        <select name="service_id" required class="w-full bg-emerald-50/50 border border-emerald-200 text-emerald-900 text-sm rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block p-2.5">
-                            <option value="">-- Pilih Layanan --</option>
-                            @foreach($services as $svc)
-                                <option value="{{ $svc->id }}">{{ $svc->name }} - Rp {{ number_format($svc->price, 0, ',', '.') }}</option>
-                            @endforeach
-                        </select>
-                        <p class="text-xs text-emerald-600 mt-2">Harga otomatis mengikuti tarif master data layanan.</p>
-                    </div>
-                </div>
-                
-                <div class="mt-6 flex gap-3">
-                    <button type="button" onclick="document.getElementById('addReportModal').classList.add('hidden')" class="w-full px-4 py-2.5 text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors">Batal</button>
-                    <button type="submit" class="w-full px-4 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-lg shadow-emerald-200 transition-colors">Submit Laporan</button>
-                </div>
-            </form>
-        </div>
-    </div>
     @endif
 
     <!-- Modal Detail Pesanan -->

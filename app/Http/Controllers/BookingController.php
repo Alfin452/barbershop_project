@@ -90,7 +90,7 @@ class BookingController extends Controller
                     'id' => $booking->id,
                     'customer_name' => $booking->customer_name,
                     'assigned_to' => $booking->user ? $booking->user->name : 'N/A',
-                    'time' => \Carbon\Carbon::parse($booking->booking_time)->timezone('Asia/Makassar')->translatedFormat('d M Y, H:i') . ' WITA',
+                    'time' => \Carbon\Carbon::parse($booking->booking_time)->translatedFormat('d M Y, H:i') . ' WITA',
                     'items_count' => count($services) + count($products),
                 ];
             });
