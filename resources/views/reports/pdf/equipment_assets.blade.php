@@ -34,12 +34,42 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-                @foreach($data as $eq)
+                @foreach($summary as $eq)
                 <tr class="hover:bg-slate-50 transition-colors">
                     <td class="py-3 px-4 font-bold">{{ $eq->condition }}</td>
                     <td class="py-3 px-4 text-center font-bold">{{ $eq->total_qty }} Item</td>
                 </tr>
                 @endforeach
+            </tbody>
+        </table>
+
+        <h3 class="text-xl font-bold text-slate-800 mt-10 mb-4">Rincian Aset Peralatan</h3>
+        <table class="w-full text-left border-collapse text-sm">
+            <thead>
+                <tr class="bg-slate-50 text-slate-600 uppercase tracking-wide text-xs">
+                    <th class="py-2 px-3 font-bold border-b border-slate-200 text-center w-12">#</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Nama Barang</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Kategori / Merek</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200 text-center">Jml</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200 text-center">Kondisi</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Catatan</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @forelse($data as $index => $item)
+                <tr>
+                    <td class="py-2 px-3 text-center text-xs text-slate-500 font-bold">{{ $index + 1 }}</td>
+                    <td class="py-2 px-3 text-xs font-bold">{{ $item->name }}</td>
+                    <td class="py-2 px-3 text-xs text-slate-500">{{ $item->category->name ?? '-' }} @if($item->brand) ({{ $item->brand }}) @endif</td>
+                    <td class="py-2 px-3 text-center text-xs font-bold">{{ $item->qty }}</td>
+                    <td class="py-2 px-3 text-center text-xs">{{ $item->condition }}</td>
+                    <td class="py-2 px-3 text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($item->description ?? '-', 40) }}</td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="6" class="py-4 text-center text-slate-500 text-xs">Tidak ada data.</td>
+                </tr>
+                @endforelse
             </tbody>
         </table>
 

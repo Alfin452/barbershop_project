@@ -107,4 +107,30 @@ class ScheduleController extends Controller
 
         return back()->with('success', 'Jadwal satu bulan berhasil di-reset (dikosongkan).');
     }
+
+    // Jadwal untuk Karyawan (Read-only)
+    public function mySchedule(Request $request)
+    {
+        $month = $request->input('month', date('Y-m'));
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        // Query Jadwal dengan Filter
+        $schedules = Schedule::with('shift')
+            ->where('user_id', $user->id)
+            ->where('date', 'like', "$month%")
+            ->orderBy('date', 'asc')
+            ->get();
+
+        // Map jadwal by date untuk mempermudah render kalender
+        $scheduleMap = $schedules->keyBy('date');
+
+        // Jadwal khusus hari ini
+        $today = date('Y-m-d');
+        $todaySchedule = Schedule::with('shift')
+            ->where('user_id', $user->id)
+            ->where('date', $today)
+            ->first();
+
+        return view('schedules.my_schedule', compact('schedules', 'month', 'scheduleMap', 'todaySchedule'));
+    }
 }

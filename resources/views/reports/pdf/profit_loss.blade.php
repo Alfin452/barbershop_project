@@ -49,6 +49,56 @@
             </table>
         </div>
 
+        <div class="mt-8 flex gap-8">
+            <div class="flex-1">
+                <h3 class="text-md font-bold text-slate-800 border-b border-emerald-500 pb-2 mb-4">Rincian Pendapatan (Omzet)</h3>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-emerald-50 text-emerald-800 uppercase tracking-wide">
+                            <th class="py-2 px-2 font-bold border-b border-emerald-200">Tanggal</th>
+                            <th class="py-2 px-2 font-bold border-b border-emerald-200">Sumber</th>
+                            <th class="py-2 px-2 font-bold border-b border-emerald-200 text-right">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($data['revenue_details'] as $rev)
+                        <tr>
+                            <td class="py-2 px-2 text-slate-500">{{ \Carbon\Carbon::parse($rev->created_at)->translatedFormat('d M Y') }}</td>
+                            <td class="py-2 px-2 font-bold">{{ $rev->customer->name ?? 'Pelanggan Umum' }}</td>
+                            <td class="py-2 px-2 text-right font-bold text-emerald-600">Rp {{ number_format($rev->total_amount, 0, ',', '.') }}</td>
+                        </tr>
+                        @empty
+                        <tr><td colspan="3" class="py-2 px-2 text-center text-slate-400">Tidak ada pendapatan.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex-1">
+                <h3 class="text-md font-bold text-slate-800 border-b border-red-500 pb-2 mb-4">Rincian Pengeluaran</h3>
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-red-50 text-red-800 uppercase tracking-wide">
+                            <th class="py-2 px-2 font-bold border-b border-red-200">Tanggal</th>
+                            <th class="py-2 px-2 font-bold border-b border-red-200">Keterangan</th>
+                            <th class="py-2 px-2 font-bold border-b border-red-200 text-right">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($data['expense_details'] as $exp)
+                        <tr>
+                            <td class="py-2 px-2 text-slate-500">{{ \Carbon\Carbon::parse($exp->date)->translatedFormat('d M Y') }}</td>
+                            <td class="py-2 px-2 font-bold">{{ $exp->description ?? 'Pengeluaran' }}</td>
+                            <td class="py-2 px-2 text-right font-bold text-red-600">Rp {{ number_format($exp->amount, 0, ',', '.') }}</td>
+                        </tr>
+                        @empty
+                        <tr><td colspan="3" class="py-2 px-2 text-center text-slate-400">Tidak ada pengeluaran.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <div class="mt-12 text-center text-xs text-slate-400">
             <p>Laporan ini dicetak secara otomatis oleh sistem {{ $setting->shop_name ?? 'Barbershop' }}.</p>
         </div>

@@ -26,7 +26,7 @@ class ReportController extends Controller
             $isDaily = $diffDays <= 60;
             $format = $isDaily ? "%Y-%m-%d" : "%Y-%m";
             
-            $data = Transaction::select(
+            $summary = Transaction::select(
                 DB::raw("DATE_FORMAT(created_at, '$format') as period"),
                 DB::raw('SUM(total_amount) as total_revenue'),
                 DB::raw('COUNT(*) as total_transactions')
@@ -35,15 +35,20 @@ class ReportController extends Controller
             ->groupBy('period')
             ->orderBy('period', 'desc')
             ->get();
+
+            $data = Transaction::with(['customer', 'user', 'items.service', 'items.product'])
+                ->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+                ->orderBy('created_at', 'desc')
+                ->get();
             
-            return compact('tab', 'data', 'startDate', 'endDate', 'isDaily');
+            return compact('tab', 'data', 'summary', 'startDate', 'endDate', 'isDaily');
         } 
         
         elseif ($tab === 'kinerja') {
             $startDate = $request->query('start_date', Carbon::now()->startOfMonth()->toDateString());
             $endDate = $request->query('end_date', Carbon::now()->endOfMonth()->toDateString());
 
-            $data = \App\Models\ServiceReport::select('user_id', DB::raw('COUNT(*) as total_services'), DB::raw('SUM(price) as total_generated'))
+            $summary = \App\Models\ServiceReport::select('user_id', DB::raw('COUNT(*) as total_services'), DB::raw('SUM(price) as total_generated'))
                 ->with('user')
                 ->where('status', 'verified')
                 ->whereBetween('verified_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
@@ -51,31 +56,75 @@ class ReportController extends Controller
                 ->orderBy('total_generated', 'desc')
                 ->get();
                 
-            return compact('tab', 'data', 'startDate', 'endDate');
+            $data = \App\Models\ServiceReport::with(['user', 'service', 'booking.customer'])
+                ->where('status', 'verified')
+                ->whereBetween('verified_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+                ->orderBy('verified_at', 'desc')
+                ->get()
+                ->groupBy('user_id');
+                
+            return compact('tab', 'data', 'summary', 'startDate', 'endDate');
         } 
         
         elseif ($tab === 'stok') {
+            $startDate = $request->query('start_date', Carbon::now()->startOfMonth()->toDateString());
+            $endDate = $request->query('end_date', Carbon::now()->endOfMonth()->toDateString());
             $status = $request->query('stock_status', 'semua');
             $sort = $request->query('sort_by', 'lowest');
             
-            $query = Product::where('type', 'goods');
-            
-            if ($status === 'menipis') {
-                $query->whereBetween('stock', [1, 5]);
-            } elseif ($status === 'habis') {
-                $query->where('stock', '<=', 0);
-            }
-            
-            if ($sort === 'lowest') {
-                $query->orderBy('stock', 'asc');
-            } elseif ($sort === 'highest') {
-                $query->orderBy('stock', 'desc');
-            } elseif ($sort === 'name') {
-                $query->orderBy('name', 'asc');
+            $products = Product::where('type', 'goods')->get();
+
+            // Dapatkan stok awal secara efisien (hanya id log terakhir per barang sebelum start_date)
+            $latestLogIds = \App\Models\StockLog::select(DB::raw('MAX(id) as id'))
+                ->where('created_at', '<', $startDate . ' 00:00:00')
+                ->groupBy('product_id')
+                ->pluck('id');
+
+            // Ambil data log aktual berdasarkan ID terakhir tersebut
+            $logsBefore = \App\Models\StockLog::whereIn('id', $latestLogIds)
+                ->get()
+                ->keyBy('product_id');
+
+            // Dapatkan mutasi stok dalam rentang waktu terpilih
+            $movements = \App\Models\StockLog::select('product_id', 'type', DB::raw('SUM(qty) as total'))
+                ->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+                ->groupBy('product_id', 'type')
+                ->get();
+
+            $movementsMapped = [];
+            foreach ($movements as $m) {
+                $movementsMapped[$m->product_id][$m->type] = $m->total;
             }
 
-            $data = $query->get();
-            return compact('tab', 'data', 'status', 'sort');
+            $data = collect();
+            foreach ($products as $p) {
+                $opening = isset($logsBefore[$p->id]) ? $logsBefore[$p->id]->current_stock : 0;
+                $in = $movementsMapped[$p->id]['in'] ?? 0;
+                $out = $movementsMapped[$p->id]['out'] ?? 0;
+                $closing = $opening + $in - $out;
+
+                // Terapkan Filter Status pada Stok Akhir
+                if ($status === 'menipis' && ($closing < 1 || $closing > 5)) continue;
+                if ($status === 'habis' && $closing > 0) continue;
+
+                $p->opening_stock = $opening;
+                $p->in_stock = $in;
+                $p->out_stock = $out;
+                $p->closing_stock = $closing;
+
+                $data->push($p);
+            }
+
+            // Terapkan Pengurutan
+            if ($sort === 'lowest') {
+                $data = $data->sortBy('closing_stock')->values();
+            } elseif ($sort === 'highest') {
+                $data = $data->sortByDesc('closing_stock')->values();
+            } elseif ($sort === 'name') {
+                $data = $data->sortBy('name')->values();
+            }
+
+            return compact('tab', 'data', 'status', 'sort', 'startDate', 'endDate');
         }
 
         elseif ($tab === 'top_services') {
@@ -141,34 +190,45 @@ class ReportController extends Controller
         }
 
         elseif ($tab === 'equipment_assets') {
-            $data = \App\Models\Equipment::select('condition', DB::raw('SUM(qty) as total_qty'))
-                ->groupBy('condition')
-                ->get();
-            return compact('tab', 'data');
-        }
-
-        elseif ($tab === 'booking_analytics') {
             $startDate = $request->query('start_date', Carbon::now()->startOfMonth()->toDateString());
             $endDate = $request->query('end_date', Carbon::now()->endOfMonth()->toDateString());
 
-            $data = \App\Models\Booking::select('status', DB::raw('COUNT(*) as total'))
+            $summary = \App\Models\Equipment::select('condition', DB::raw('SUM(qty) as total_qty'))
                 ->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
-                ->groupBy('status')
+                ->groupBy('condition')
                 ->get();
-            return compact('tab', 'data', 'startDate', 'endDate');
+
+            $data = \App\Models\Equipment::with('category')->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            return compact('tab', 'data', 'summary', 'startDate', 'endDate');
         }
+
+
 
         elseif ($tab === 'profit_loss') {
             $startDate = $request->query('start_date', Carbon::now()->startOfMonth()->toDateString());
             $endDate = $request->query('end_date', Carbon::now()->endOfMonth()->toDateString());
 
-            $revenue = Transaction::whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])->sum('total_amount');
-            $expense = \App\Models\Expense::whereBetween('date', [$startDate, $endDate])->sum('amount');
+            $revenueTransactions = Transaction::with('customer')
+                ->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59'])
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            $expenseList = \App\Models\Expense::whereBetween('date', [$startDate, $endDate])
+                ->orderBy('date', 'desc')
+                ->get();
+
+            $revenue = $revenueTransactions->sum('total_amount');
+            $expense = $expenseList->sum('amount');
             
             $data = [
                 'revenue' => $revenue,
                 'expense' => $expense,
-                'profit' => $revenue - $expense
+                'profit' => $revenue - $expense,
+                'revenue_details' => $revenueTransactions,
+                'expense_details' => $expenseList,
             ];
             
             return compact('tab', 'data', 'startDate', 'endDate');
@@ -206,8 +266,6 @@ class ReportController extends Controller
             return view('reports.pdf.stock_movement', array_merge($filtered, compact('setting')));
         } elseif ($tab === 'equipment_assets') {
             return view('reports.pdf.equipment_assets', array_merge($filtered, compact('setting')));
-        } elseif ($tab === 'booking_analytics') {
-            return view('reports.pdf.booking_analytics', array_merge($filtered, compact('setting')));
         } elseif ($tab === 'profit_loss') {
             return view('reports.pdf.profit_loss', array_merge($filtered, compact('setting')));
         }

@@ -1,19 +1,17 @@
 <x-app-layout>
-    <div class="p-4 sm:p-8">
-        <div class="max-w-7xl mx-auto">
+    @section('header', Auth::user()->role === 'admin' ? 'Verifikasi Kinerja Karyawan' : 'Input Pekerjaan')
+
+    <div class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
-                <div>
-                    <h2 class="text-2xl font-black text-emerald-900 leading-tight">
-                        {{ Auth::user()->role === 'admin' ? 'Verifikasi Kinerja Karyawan' : 'Laporan Pekerjaan Saya' }}
-                    </h2>
-                    <p class="text-emerald-600/80 text-sm mt-1">
-                        {{ Auth::user()->role === 'admin' ? 'Setujui atau tolak laporan pekerjaan yang disubmit oleh karyawan.' : 'Catat pekerjaan/layanan yang baru saja Anda selesaikan.' }}
-                    </p>
-                </div>
+            <div class="mb-6 flex justify-between items-center">
+                <p class="text-slate-500 text-sm hidden md:block">
+                    {{ Auth::user()->role === 'admin' ? 'Setujui atau tolak laporan pekerjaan yang disubmit oleh karyawan.' : 'Catat pekerjaan/layanan yang baru saja Anda selesaikan.' }}
+                </p>
                 
                 @if(Auth::user()->role !== 'admin')
-                <button onclick="document.getElementById('addReportModal').classList.remove('hidden')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-emerald-200 transition-all flex items-center justify-center gap-2">
+                <button onclick="document.getElementById('addReportModal').classList.remove('hidden')" 
+                    class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 whitespace-nowrap">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     Input Pekerjaan
                 </button>
@@ -27,83 +25,16 @@
                 </div>
             @endif
 
-            <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="text-xs text-emerald-800 uppercase bg-emerald-50/50 border-b border-emerald-100">
-                            <tr>
-                                <th class="px-6 py-4 font-black">Tanggal</th>
-                                @if(Auth::user()->role === 'admin')
-                                <th class="px-6 py-4 font-black">Karyawan</th>
-                                @endif
-                                <th class="px-6 py-4 font-black">Layanan</th>
-                                <th class="px-6 py-4 font-black">Harga</th>
-                                <th class="px-6 py-4 font-black text-center">Status</th>
-                                <th class="px-6 py-4 font-black text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-emerald-50">
-                            @forelse($reports as $report)
-                                <tr class="hover:bg-emerald-50/30 transition-colors">
-                                    <td class="px-6 py-4">
-                                        <div class="font-bold text-emerald-900">{{ $report->created_at->format('d M Y') }}</div>
-                                        <div class="text-xs text-emerald-500">{{ $report->created_at->format('H:i') }} WIB</div>
-                                    </td>
-                                    @if(Auth::user()->role === 'admin')
-                                    <td class="px-6 py-4">
-                                        <div class="font-bold text-emerald-700">{{ $report->user->name }}</div>
-                                    </td>
-                                    @endif
-                                    <td class="px-6 py-4">
-                                        <span class="font-medium text-emerald-800">{{ $report->service->name }}</span>
-                                    </td>
-                                    <td class="px-6 py-4 font-bold text-emerald-600">
-                                        Rp {{ number_format($report->price, 0, ',', '.') }}
-                                    </td>
-                                    <td class="px-6 py-4 text-center">
-                                        @if($report->status === 'pending')
-                                            <span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold border border-orange-200">Pending</span>
-                                        @elseif($report->status === 'verified')
-                                            <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold border border-emerald-200" title="Oleh: {{ $report->verifier->name ?? '-' }}">Verified</span>
-                                        @else
-                                            <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold border border-red-200">Ditolak</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        @if(Auth::user()->role === 'admin' && $report->status === 'pending')
-                                            <div class="flex justify-end gap-2">
-                                                <form action="{{ route('service-reports.verify', $report->id) }}" method="POST" onsubmit="return confirm('Setujui laporan kinerja ini?');">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <input type="hidden" name="status" value="verified">
-                                                    <button type="submit" class="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">Setujui</button>
-                                                </form>
-                                                <form action="{{ route('service-reports.verify', $report->id) }}" method="POST" onsubmit="return confirm('Tolak laporan kinerja ini?');">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <input type="hidden" name="status" value="rejected">
-                                                    <button type="submit" class="bg-red-100 text-red-700 hover:bg-red-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">Tolak</button>
-                                                </form>
-                                            </div>
-                                        @elseif(Auth::user()->role !== 'admin' && $report->status === 'pending')
-                                            <form action="{{ route('service-reports.destroy', $report->id) }}" method="POST" onsubmit="return confirm('Batalkan laporan ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-red-500 hover:text-red-700 font-medium bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors text-xs">Batal</button>
-                                            </form>
-                                        @else
-                                            <span class="text-xs text-slate-400 italic">Selesai</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="{{ Auth::user()->role === 'admin' ? 6 : 5 }}" class="px-6 py-12 text-center text-emerald-500 font-medium">Belum ada laporan pekerjaan.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+            @if(Auth::user()->role !== 'admin')
+                <div id="pending-tasks-container">
+                    @include('service_reports._pending_tasks')
                 </div>
+            @else
+                <h3 class="text-lg font-black text-slate-800 mb-4">Riwayat Kinerja</h3>
+            @endif
+
+            <div id="admin-reports-container">
+                @include('service_reports._admin_reports_table')
             </div>
 
         </div>
@@ -143,4 +74,158 @@
         </div>
     </div>
     @endif
+
+    <!-- Modal Detail Pesanan -->
+    <div id="bookingDetailsModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm overflow-y-auto h-full w-full flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="relative w-full max-w-md mx-4 bg-white rounded-3xl shadow-xl border border-slate-100 scale-95 transition-transform duration-300">
+            <div class="flex items-center justify-between p-6 border-b border-slate-50">
+                <h3 class="text-xl font-black text-slate-800">Detail Pesanan</h3>
+                <button onclick="closeBookingDetails()" class="text-slate-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                    <div class="mb-3">
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Pelanggan</p>
+                        <p class="text-base font-bold text-slate-800" id="detailName">-</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">No. HP / WA</p>
+                            <p class="text-sm font-semibold text-slate-700" id="detailPhone">-</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Waktu</p>
+                            <p class="text-sm font-semibold text-slate-700" id="detailTime">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Daftar Layanan</p>
+                    <ul id="detailServices" class="space-y-2 text-sm font-medium text-slate-700"></ul>
+                </div>
+                
+                <div>
+                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Daftar Produk</p>
+                    <ul id="detailProducts" class="space-y-2 text-sm font-medium text-slate-700"></ul>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <p class="text-sm font-bold text-slate-500 uppercase tracking-wider">Total Pembayaran</p>
+                    <p class="text-xl font-black text-emerald-600" id="detailTotal">Rp 0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const servicesMap = @json($services->pluck('name', 'id'));
+        const productsMap = @json($products->pluck('name', 'id'));
+        
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID').format(number);
+        }
+
+        function showBookingDetails(data) {
+            document.getElementById('detailName').innerText = data.name;
+            document.getElementById('detailPhone').innerText = data.phone;
+            document.getElementById('detailTime').innerText = data.time;
+            document.getElementById('detailTotal').innerText = 'Rp ' + formatRupiah(data.total);
+            
+            const servicesList = document.getElementById('detailServices');
+            servicesList.innerHTML = '';
+            if (data.services.length === 0) {
+                servicesList.innerHTML = '<li class="text-slate-400 italic">Tidak ada layanan</li>';
+            } else {
+                data.services.forEach(id => {
+                    servicesList.innerHTML += `<li class="flex items-center gap-2"><svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> ${servicesMap[id] || 'Layanan tidak diketahui'}</li>`;
+                });
+            }
+
+            const productsList = document.getElementById('detailProducts');
+            productsList.innerHTML = '';
+            if (data.products.length === 0) {
+                productsList.innerHTML = '<li class="text-slate-400 italic">Tidak ada produk</li>';
+            } else {
+                data.products.forEach(id => {
+                    productsList.innerHTML += `<li class="flex items-center gap-2"><svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> ${productsMap[id] || 'Produk tidak diketahui'}</li>`;
+                });
+            }
+
+            const modal = document.getElementById('bookingDetailsModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeBookingDetails() {
+            const modal = document.getElementById('bookingDetailsModal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        @if(Auth::user()->role === 'admin')
+        // AJAX Polling for Admin Service Reports
+        function fetchAdminReports() {
+            fetch('{{ route("api.admin.service-reports") }}', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => {
+                    if(response.ok) return response.json();
+                    throw new Error('Not authorized');
+                })
+                .then(data => {
+                    if(data.html) {
+                        const container = document.getElementById('admin-reports-container');
+                        if(container.innerHTML !== data.html) {
+                            // Cek jika sedang ada konfirmasi SweetAlert terbuka, agar tidak tertutup karena re-render
+                            if(!document.body.classList.contains('swal2-shown')) {
+                                container.innerHTML = data.html;
+                            }
+                        }
+                    }
+                })
+                .catch(error => console.error('Error fetching admin reports:', error));
+        }
+
+        setInterval(fetchAdminReports, 5000);
+        @else
+        // AJAX Polling for Employee Pending Tasks
+        function fetchPendingTasks() {
+            fetch('{{ route("api.pending-tasks") }}', {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => {
+                    if(response.ok) return response.json();
+                    throw new Error('Not authorized');
+                })
+                .then(data => {
+                    if(data.html) {
+                        const container = document.getElementById('pending-tasks-container');
+                        if(container.innerHTML !== data.html) {
+                            if(!document.body.classList.contains('swal2-shown')) {
+                                container.innerHTML = data.html;
+                            }
+                        }
+                    }
+                })
+                .catch(error => console.error('Error fetching tasks:', error));
+        }
+
+        setInterval(fetchPendingTasks, 5000); // Check every 5 seconds
+        @endif
+    </script>
 </x-app-layout>

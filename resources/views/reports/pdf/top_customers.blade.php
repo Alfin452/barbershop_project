@@ -29,17 +29,21 @@
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-emerald-50 text-emerald-800 text-sm uppercase tracking-wide">
-                    <th class="py-3 px-4 font-bold border-b border-emerald-200 rounded-tl-lg">Nama Pelanggan</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200 rounded-tl-lg text-center w-16">#</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200">Nama Pelanggan</th>
                     <th class="py-3 px-4 font-bold border-b border-emerald-200">No. HP</th>
-                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center">Total Kunjungan</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200">Alamat</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center">Kunjungan</th>
                     <th class="py-3 px-4 font-bold border-b border-emerald-200 text-right rounded-tr-lg">Total Belanja</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-                @foreach($data as $cust)
+                @foreach($data as $index => $cust)
                 <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-3 px-4 text-center font-bold text-slate-400">{{ $index + 1 }}</td>
                     <td class="py-3 px-4 font-bold">{{ $cust->customer->name ?? 'Pelanggan Umum' }}</td>
                     <td class="py-3 px-4">{{ $cust->customer->phone ?? '-' }}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">{{ $cust->customer->address ?? '-' }}</td>
                     <td class="py-3 px-4 text-center font-bold">{{ $cust->total_visits }}x</td>
                     <td class="py-3 px-4 text-right font-bold text-emerald-600">Rp {{ number_format($cust->total_spent, 0, ',', '.') }}</td>
                 </tr>

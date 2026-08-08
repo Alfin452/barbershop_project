@@ -53,7 +53,8 @@
                             <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 font-semibold">
                                 <th class="px-6 py-4">Waktu Booking</th>
                                 <th class="px-6 py-4">Pelanggan</th>
-                                <th class="px-6 py-4">Layanan</th>
+                                <th class="px-6 py-4">Layanan & Produk</th>
+                                <th class="px-6 py-4">Karyawan (Kapster)</th>
                                 <th class="px-6 py-4">Status</th>
                                 <th class="px-6 py-4 text-right">Aksi</th>
                             </tr>
@@ -68,12 +69,26 @@
                                 <td class="px-6 py-4">
                                     <div class="font-bold text-slate-700">{{ $booking->customer_name }}</div>
                                     <div class="text-xs text-slate-500">{{ $booking->customer_phone ?? '-' }}</div>
+                                    @if($booking->customer_address)
+                                    <div class="text-xs text-slate-400 truncate max-w-[150px]">{{ $booking->customer_address }}</div>
+                                    @endif
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="text-sm font-medium text-slate-600">{{ $booking->service->name ?? 'Lainnya' }}</div>
+                                    @php
+                                        $srvs = is_array($booking->services) ? count($booking->services) : 0;
+                                        $prds = is_array($booking->products) ? count($booking->products) : 0;
+                                    @endphp
+                                    <div class="text-sm font-medium text-slate-600">
+                                        {{ $srvs }} Layanan, {{ $prds }} Produk
+                                    </div>
                                     @if($booking->notes)
                                         <div class="text-xs text-slate-400 mt-1 italic">"{{ Str::limit($booking->notes, 30) }}"</div>
                                     @endif
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm font-bold text-slate-700">
+                                        {{ $booking->user ? $booking->user->name : '-' }}
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4">
                                     @if($booking->status == 'pending')
@@ -136,20 +151,36 @@
 
     <!-- Modal Input Booking -->
     <x-modal name="add-booking-modal" focusable>
-        <div class="p-6 bg-white rounded-3xl">
+        <div class="p-6 bg-white rounded-3xl max-h-[90vh] overflow-y-auto custom-scrollbar">
             <h2 class="text-xl font-bold text-slate-800 mb-6 pb-4 border-b border-slate-100">Tambah Jadwal Booking</h2>
 
             <form method="post" action="{{ route('bookings.store') }}">
                 @csrf
                 <div class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Nama Pelanggan <span class="text-red-500">*</span></label>
-                        <input type="text" name="customer_name" required class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium" placeholder="Contoh: Budi Santoso">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Nama Pelanggan <span class="text-red-500">*</span></label>
+                            <input type="text" name="customer_name" required class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium" placeholder="Contoh: Budi Santoso">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Nomor HP / WhatsApp</label>
+                            <input type="text" name="customer_phone" class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium" placeholder="Contoh: 08123456789">
+                        </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Nomor HP / WhatsApp</label>
-                        <input type="text" name="customer_phone" class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium" placeholder="Contoh: 08123456789">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Alamat Pelanggan</label>
+                        <textarea name="customer_address" rows="2" class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium text-sm" placeholder="Contoh: Jl. Sudirman No 10"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Tugaskan Karyawan <span class="text-red-500">*</span></label>
+                        <select name="user_id" required class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium">
+                            <option value="">-- Pilih Karyawan --</option>
+                            @foreach($users as $user)
+                                <option value="{{ $user->id }}">{{ $user->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
@@ -163,19 +194,35 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Layanan yang Diinginkan</label>
-                        <select name="service_id" class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium">
-                            <option value="">-- Bebas / Belum Menentukan --</option>
-                            @foreach($services as $service)
-                                <option value="{{ $service->id }}">{{ $service->name }} - Rp {{ number_format($service->price, 0, ',', '.') }}</option>
-                            @endforeach
-                        </select>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 h-48 overflow-y-auto">
+                            <label class="block text-sm font-bold text-slate-700 mb-3 sticky top-0 bg-slate-50">Layanan</label>
+                            <div class="space-y-2">
+                                @foreach($services as $service)
+                                <label class="flex items-center p-2 hover:bg-emerald-50 rounded-lg cursor-pointer transition-colors">
+                                    <input type="checkbox" name="services[]" value="{{ $service->id }}" class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="ml-2 text-sm text-slate-700 flex-1">{{ $service->name }}</span>
+                                </label>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 h-48 overflow-y-auto">
+                            <label class="block text-sm font-bold text-slate-700 mb-3 sticky top-0 bg-slate-50">Produk</label>
+                            <div class="space-y-2">
+                                @foreach($products as $product)
+                                <label class="flex items-center p-2 hover:bg-emerald-50 rounded-lg cursor-pointer transition-colors">
+                                    <input type="checkbox" name="products[]" value="{{ $product->id }}" class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="ml-2 text-sm text-slate-700 flex-1">{{ $product->name }}</span>
+                                </label>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Catatan (Opsional)</label>
-                        <textarea name="notes" rows="2" class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium text-sm" placeholder="Contoh: Ingin ditangani oleh Kapster A..."></textarea>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Catatan Khusus (Opsional)</label>
+                        <textarea name="notes" rows="2" class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium text-sm" placeholder="Contoh: Potong rapi, jangan terlalu pendek..."></textarea>
                     </div>
                 </div>
 

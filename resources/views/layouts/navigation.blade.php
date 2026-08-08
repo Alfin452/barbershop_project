@@ -43,7 +43,7 @@
                     @if(Auth::user()->role === 'admin')
                     <a href="{{ route('users.index') }}" class="block py-2 text-sm {{ request()->routeIs('users.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Karyawan</a>
                     @endif
-                    <a href="{{ route('equipments.index') }}" class="block py-2 text-sm {{ request()->routeIs('equipments.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Alat / Aset</a>
+                    <a href="{{ route('equipments.index') }}" class="block py-2 text-sm {{ request()->routeIs('equipments.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Alat</a>
                     <a href="{{ route('services.index') }}" class="block py-2 text-sm {{ request()->routeIs('services.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Layanan</a>
                     <a href="{{ route('products.index') }}" class="block py-2 text-sm {{ request()->routeIs('products.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Produk</a>
                     <a href="{{ route('categories.index') }}" class="block py-2 text-sm {{ request()->routeIs('categories.*') ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">Data Kategori</a>
@@ -89,12 +89,24 @@
             </a>
             -->
 
+            @if(Auth::user()->role === 'admin')
             <a href="{{ route('bookings.index') }}" class="flex items-center px-4 py-3 transition-all duration-200 rounded-xl group {{ request()->routeIs('bookings.*') ? 'bg-emerald-500/20 text-white shadow-inner border border-emerald-500/30' : 'text-emerald-300 hover:bg-emerald-800/50 hover:text-white' }}">
                 <svg class="w-5 h-5 {{ request()->routeIs('bookings.*') ? 'text-emerald-300' : 'text-emerald-500 group-hover:text-emerald-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 <span class="mx-3 font-medium text-sm">Booking Layanan</span>
             </a>
+            @endif
+
+            @if(Auth::user()->role !== 'admin')
+            <!-- Jadwal Karyawan -->
+            <a href="{{ route('schedules.my') }}" class="flex items-center px-4 py-3 transition-all duration-200 rounded-xl group {{ request()->routeIs('schedules.my') ? 'bg-emerald-500/20 text-white shadow-inner border border-emerald-500/30' : 'text-emerald-300 hover:bg-emerald-800/50 hover:text-white' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('schedules.my') ? 'text-emerald-300' : 'text-emerald-500 group-hover:text-emerald-300' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="mx-3 font-medium text-sm">Jadwal Saya</span>
+            </a>
+            @endif
 
             <!-- Input Kinerja / Verifikasi -->
             <a href="{{ route('service-reports.index') }}" class="flex items-center px-4 py-3 transition-all duration-200 rounded-xl group {{ request()->routeIs('service-reports.*') ? 'bg-emerald-500/20 text-white shadow-inner border border-emerald-500/30' : 'text-emerald-300 hover:bg-emerald-800/50 hover:text-white' }}">
@@ -143,9 +155,8 @@
                     <a href="{{ route('reports.index', ['tab' => 'top_customers']) }}" class="block py-2 text-sm {{ request('tab') === 'top_customers' ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">5. Pelanggan Loyal</a>
                     <a href="{{ route('reports.index', ['tab' => 'busiest_days']) }}" class="block py-2 text-sm {{ request('tab') === 'busiest_days' ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">6. Tren Hari Sibuk</a>
                     <a href="{{ route('reports.index', ['tab' => 'stock_movement']) }}" class="block py-2 text-sm {{ request('tab') === 'stock_movement' ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">7. Mutasi Stok</a>
-                    <a href="{{ route('reports.index', ['tab' => 'equipment_assets']) }}" class="block py-2 text-sm {{ request('tab') === 'equipment_assets' ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">8. Aset Peralatan</a>
-                    <a href="{{ route('reports.index', ['tab' => 'booking_analytics']) }}" class="block py-2 text-sm {{ request('tab') === 'booking_analytics' ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">9. Analisis Booking</a>
-                    <a href="{{ route('reports.index', ['tab' => 'profit_loss']) }}" class="block py-2 text-sm {{ request('tab') === 'profit_loss' ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">10. Laba Rugi</a>
+                    <a href="{{ route('reports.index', ['tab' => 'equipment_assets']) }}" class="block py-2 text-sm {{ request('tab') === 'equipment_assets' ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">8. Kondisi Peralatan</a>
+                    <a href="{{ route('reports.index', ['tab' => 'profit_loss']) }}" class="block py-2 text-sm {{ request('tab') === 'profit_loss' ? 'text-white font-bold' : 'text-emerald-400 hover:text-white' }} transition-colors">9. Laba Rugi</a>
                 </div>
             </div>
 

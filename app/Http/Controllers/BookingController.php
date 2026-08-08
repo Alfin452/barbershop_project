@@ -23,8 +23,10 @@ class BookingController extends Controller
 
         $bookings = $query->orderBy('booking_time', 'asc')->paginate(15);
         $services = Service::orderBy('name')->get();
+        $products = \App\Models\Product::orderBy('name')->get();
+        $users = \App\Models\User::whereIn('role', ['karyawan', 'employee'])->orderBy('name')->get();
 
-        return view('bookings.index', compact('bookings', 'services'));
+        return view('bookings.index', compact('bookings', 'services', 'products', 'users'));
     }
 
     public function store(Request $request)
@@ -32,9 +34,14 @@ class BookingController extends Controller
         $validated = $request->validate([
             'customer_name' => 'required|string|max:255',
             'customer_phone' => 'nullable|string|max:20',
+            'customer_address' => 'nullable|string',
+            'user_id' => 'required|exists:users,id',
             'booking_date' => 'required|date_format:Y-m-d',
             'booking_time' => 'required|date_format:H:i',
-            'service_id' => 'nullable|exists:services,id',
+            'services' => 'nullable|array',
+            'services.*' => 'exists:services,id',
+            'products' => 'nullable|array',
+            'products.*' => 'exists:products,id',
             'notes' => 'nullable|string'
         ]);
 
@@ -64,5 +71,30 @@ class BookingController extends Controller
     {
         Booking::findOrFail($id)->delete();
         return back()->with('success', 'Booking berhasil dihapus!');
+    }
+
+    public function liveBookings()
+    {
+        $bookings = Booking::with(['user', 'service'])
+            ->where('status', 'pending')
+            ->whereNotNull('user_id')
+            ->orderBy('booking_time', 'asc')
+            ->take(20)
+            ->get()
+            ->map(function ($booking) {
+                // Formatting for the frontend job board
+                $services = is_array($booking->services) ? $booking->services : [];
+                $products = is_array($booking->products) ? $booking->products : [];
+                
+                return [
+                    'id' => $booking->id,
+                    'customer_name' => $booking->customer_name,
+                    'assigned_to' => $booking->user ? $booking->user->name : 'N/A',
+                    'time' => \Carbon\Carbon::parse($booking->booking_time)->timezone('Asia/Makassar')->translatedFormat('d M Y, H:i') . ' WITA',
+                    'items_count' => count($services) + count($products),
+                ];
+            });
+
+        return response()->json($bookings);
     }
 }

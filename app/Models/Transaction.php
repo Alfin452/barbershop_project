@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
-    protected $fillable = ['invoice_code', 'user_id', 'customer_id', 'total_amount', 'pay_amount', 'change_amount'];
+    protected $fillable = ['invoice_code', 'user_id', 'customer_id', 'booking_id', 'total_amount', 'pay_amount', 'change_amount'];
 
     public function user()
     {

@@ -18,7 +18,10 @@
         <div class="border-b-2 border-emerald-500 pb-6 mb-6 flex justify-between items-center">
             <div>
                 <h1 class="text-3xl font-black text-emerald-600">{{ $setting->shop_name ?? 'Barbershop' }}</h1>
-                <p class="text-slate-500 mt-1 font-medium">Laporan Stok Barang<br><span class="text-xs">Status: {{ ucfirst($status) }} | Urut: {{ ucfirst($sort) }}</span></p>
+                <p class="text-slate-500 mt-1 font-medium">Laporan Kartu Stok Historis<br>
+                    <span class="text-xs">Periode: {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}</span><br>
+                    <span class="text-xs">Status: {{ ucfirst($status) }} | Urut: {{ ucfirst($sort) }}</span>
+                </p>
             </div>
             <div class="text-right">
                 <p class="text-sm font-bold text-slate-800">Tanggal Cetak</p>
@@ -30,16 +33,20 @@
             <thead>
                 <tr class="bg-emerald-50 text-emerald-800 text-sm uppercase tracking-wide">
                     <th class="py-3 px-4 font-bold border-b border-emerald-200 rounded-tl-lg">Nama Barang</th>
-                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-right">Harga Jual</th>
-                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center rounded-tr-lg">Stok Tersedia</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center">Stok Awal</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center text-emerald-700">Masuk</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center text-red-600">Keluar</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center rounded-tr-lg">Stok Akhir</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @foreach($data as $d)
                 <tr class="hover:bg-slate-50 transition-colors">
                     <td class="py-3 px-4 font-medium">{{ $d->name }}</td>
-                    <td class="py-3 px-4 text-right">Rp {{ number_format($d->price, 0, ',', '.') }}</td>
-                    <td class="py-3 px-4 text-center font-bold {{ $d->stock <= 5 ? 'text-red-500' : 'text-slate-700' }}">{{ $d->stock }}</td>
+                    <td class="py-3 px-4 text-center text-slate-500">{{ $d->opening_stock }}</td>
+                    <td class="py-3 px-4 text-center font-bold text-emerald-600">+{{ $d->in_stock }}</td>
+                    <td class="py-3 px-4 text-center font-bold text-red-500">-{{ $d->out_stock }}</td>
+                    <td class="py-3 px-4 text-center font-black {{ $d->closing_stock <= 5 ? 'text-red-500' : 'text-slate-800' }}">{{ $d->closing_stock }}</td>
                 </tr>
                 @endforeach
             </tbody>

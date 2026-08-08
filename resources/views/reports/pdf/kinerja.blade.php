@@ -35,7 +35,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-                @foreach($data as $d)
+                @foreach($summary as $d)
                 <tr class="hover:bg-slate-50 transition-colors">
                     <td class="py-3 px-4 font-medium">{{ $d->user->name }}</td>
                     <td class="py-3 px-4 text-center">{{ $d->total_services }}</td>
@@ -44,6 +44,37 @@
                 @endforeach
             </tbody>
         </table>
+
+        <div class="mt-8">
+            <h2 class="text-xl font-bold text-slate-800 mb-2">Log Aktivitas Karyawan Terperinci</h2>
+            
+            @foreach($data as $userId => $reports)
+                @php $employeeName = $reports->first()->user->name ?? 'Karyawan (Dihapus)'; @endphp
+                <h3 class="text-lg font-bold text-slate-800 mt-6 mb-2 border-b-2 border-emerald-500 pb-2">
+                    {{ $employeeName }} <span class="text-sm font-normal text-slate-500">({{ count($reports) }} aktivitas)</span>
+                </h3>
+                <table class="w-full text-left border-collapse text-sm mb-4">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 uppercase tracking-wide text-xs">
+                            <th class="py-2 px-3 font-bold border-b border-slate-200">Waktu</th>
+                            <th class="py-2 px-3 font-bold border-b border-slate-200">Customer</th>
+                            <th class="py-2 px-3 font-bold border-b border-slate-200">Layanan</th>
+                            <th class="py-2 px-3 font-bold border-b border-slate-200 text-right">Omzet</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach($reports as $rep)
+                        <tr>
+                            <td class="py-2 px-3 text-xs">{{ \Carbon\Carbon::parse($rep->verified_at)->format('d/m/y H:i') }}</td>
+                            <td class="py-2 px-3 text-xs">{{ $rep->booking->customer->name ?? 'Umum' }}</td>
+                            <td class="py-2 px-3 text-xs font-medium">{{ $rep->service->name ?? '-' }}</td>
+                            <td class="py-2 px-3 text-right font-bold text-emerald-600 text-xs">Rp {{ number_format($rep->price, 0, ',', '.') }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endforeach
+        </div>
 
         <div class="mt-12 text-center text-xs text-slate-400">
             <p>Laporan ini dicetak secara otomatis oleh sistem {{ $setting->shop_name ?? 'Barbershop' }}.</p>

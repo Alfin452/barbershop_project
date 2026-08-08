@@ -41,7 +41,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-                @foreach($data as $d)
+                @foreach($summary as $d)
                 <tr class="hover:bg-slate-50 transition-colors">
                     <td class="py-3 px-4 font-medium">
                         @if($isDaily)
@@ -52,6 +52,36 @@
                     </td>
                     <td class="py-3 px-4 text-center">{{ $d->total_transactions }}</td>
                     <td class="py-3 px-4 text-right font-bold text-emerald-600">Rp {{ number_format($d->total_revenue, 0, ',', '.') }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+
+        <h3 class="text-xl font-bold text-slate-800 mt-10 mb-4">Rincian Transaksi (Ledger)</h3>
+        <table class="w-full text-left border-collapse text-sm">
+            <thead>
+                <tr class="bg-slate-50 text-slate-600 uppercase tracking-wide text-xs">
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Waktu</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Invoice</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Customer</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Detail Item</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200">Kasir</th>
+                    <th class="py-2 px-3 font-bold border-b border-slate-200 text-right">Nominal</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach($data as $trx)
+                <tr>
+                    <td class="py-2 px-3 text-xs">{{ \Carbon\Carbon::parse($trx->created_at)->format('d/m/y H:i') }}</td>
+                    <td class="py-2 px-3 font-mono text-xs text-slate-500">{{ $trx->invoice_code }}</td>
+                    <td class="py-2 px-3 font-bold text-xs">{{ $trx->customer->name ?? 'Umum' }}</td>
+                    <td class="py-2 px-3 text-xs">
+                        @foreach($trx->items as $item)
+                            {{ $item->service->name ?? $item->product->name ?? '-' }} ({{ $item->qty }}x)<br>
+                        @endforeach
+                    </td>
+                    <td class="py-2 px-3 text-xs">{{ $trx->user->name ?? '-' }}</td>
+                    <td class="py-2 px-3 text-right font-bold text-emerald-600 text-xs">Rp {{ number_format($trx->total_amount, 0, ',', '.') }}</td>
                 </tr>
                 @endforeach
             </tbody>

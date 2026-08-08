@@ -29,17 +29,17 @@
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-emerald-50 text-emerald-800 text-sm uppercase tracking-wide">
-                    <th class="py-3 px-4 font-bold border-b border-emerald-200 rounded-tl-lg">Layanan</th>
-                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center">Jumlah Dipesan</th>
-                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-right rounded-tr-lg">Total Pendapatan</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200 rounded-tl-lg text-center w-16">#</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200">Layanan</th>
+                    <th class="py-3 px-4 font-bold border-b border-emerald-200 text-center rounded-tr-lg">Jumlah Dipesan</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-                @foreach($data as $item)
+                @foreach($data as $index => $item)
                 <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-3 px-4 text-center font-bold text-slate-400">{{ $index + 1 }}</td>
                     <td class="py-3 px-4 font-medium">{{ $item->service->name ?? 'Layanan Terhapus' }}</td>
                     <td class="py-3 px-4 text-center">{{ $item->total_qty }}x</td>
-                    <td class="py-3 px-4 text-right font-bold text-emerald-600">Rp {{ number_format($item->total_revenue, 0, ',', '.') }}</td>
                 </tr>
                 @endforeach
             </tbody>

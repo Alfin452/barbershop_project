@@ -11,20 +11,42 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    /**
-     * Display the login view.
-     */
-    public function create(): View
+    public function createKaryawan(): View
     {
-        return view('auth.login');
+        return view('auth.login', ['role' => 'karyawan', 'postUrl' => route('login')]);
     }
 
-    /**
-     * Handle an incoming authentication request.
-     */
-    public function store(LoginRequest $request): RedirectResponse
+    public function createAdmin(): View
+    {
+        return view('auth.login', ['role' => 'admin', 'postUrl' => route('admin.login')]);
+    }
+
+    public function storeKaryawan(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
+
+        if (Auth::user()->role === 'admin') {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('login')->withErrors(['email' => 'Akun Anda terdaftar sebagai Admin. Silakan login melalui Portal Admin.']);
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    public function storeAdmin(LoginRequest $request): RedirectResponse
+    {
+        $request->authenticate();
+
+        if (Auth::user()->role !== 'admin') {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('admin.login')->withErrors(['email' => 'Halaman ini khusus Admin. Silakan login melalui Portal Karyawan.']);
+        }
 
         $request->session()->regenerate();
 

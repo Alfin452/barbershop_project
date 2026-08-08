@@ -33,30 +33,62 @@
         @endif
     </nav>
 
-    <div class="relative min-h-screen flex flex-col justify-center overflow-hidden">
+    <div class="relative min-h-screen flex flex-col justify-center overflow-hidden pt-20 pb-10">
         <div class="absolute top-20 right-0 w-96 h-96 bg-emerald-200/40 rounded-full blur-3xl -mr-20"></div>
         <div class="absolute bottom-0 left-0 w-96 h-96 bg-teal-200/40 rounded-full blur-3xl -ml-20"></div>
 
-        <div class="relative max-w-7xl mx-auto px-6 text-center z-10 mt-10">
-            <span class="inline-block py-1 px-3 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-bold uppercase tracking-widest mb-6">
-                Sistem Manajemen Terbaik
-            </span>
-            <h1 class="text-5xl md:text-7xl font-black text-slate-900 mb-6 tracking-tight leading-tight">
-                Kelola Barbershop <br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Tanpa Ribet.</span>
-            </h1>
-            <p class="text-lg text-slate-500 mb-10 max-w-2xl mx-auto leading-relaxed">
-                Aplikasi kasir, manajemen stok, penggajian, dan absensi karyawan yang terintegrasi dalam satu platform modern.
-            </p>
+        <div class="relative max-w-7xl mx-auto px-6 z-10 w-full mt-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <!-- Text Area -->
+                <div class="text-left">
+                    <span class="inline-block py-1.5 px-4 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-bold uppercase tracking-widest mb-6">
+                        Sistem Manajemen Terbaik
+                    </span>
+                    <h1 class="text-5xl md:text-7xl font-black text-slate-900 mb-6 tracking-tight leading-tight">
+                        Kelola Barbershop <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">Tanpa Ribet.</span>
+                    </h1>
+                    <p class="text-lg text-slate-500 mb-10 max-w-xl leading-relaxed">
+                        Aplikasi kasir, manajemen stok, penggajian, dan absensi karyawan yang terintegrasi dalam satu platform modern.
+                    </p>
 
-            <div class="flex justify-center gap-4">
-                <a href="{{ route('login') }}" class="px-8 py-4 rounded-2xl bg-slate-900 text-white font-bold text-lg shadow-xl hover:bg-emerald-600 transition-all transform hover:-translate-y-1">
-                    Mulai Sekarang
-                </a>
+                    <div class="flex justify-start gap-4">
+                        <a href="{{ route('login') }}" class="px-8 py-4 rounded-2xl bg-slate-900 text-white font-bold text-lg shadow-xl shadow-slate-300 hover:bg-emerald-600 transition-all transform hover:-translate-y-1">
+                            Mulai Sekarang
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Live Board Area -->
+                <div class="relative w-full max-w-md mx-auto lg:ml-auto lg:mr-0">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-emerald-300 to-teal-400 transform skew-y-2 rounded-3xl -z-10 shadow-lg shadow-emerald-200/50"></div>
+                    
+                    <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-xl border border-white p-6 md:p-8 h-[450px] flex flex-col">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                            <div>
+                                <h2 class="text-2xl font-black text-slate-800 flex items-center gap-2">
+                                    <svg class="w-6 h-6 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                    Live Board
+                                </h2>
+                                <p class="text-sm text-slate-500 mt-1">Antrian booking secara real-time</p>
+                            </div>
+                            <span class="relative flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                            </span>
+                        </div>
+                        
+                        <div id="landing-live-queue" class="flex-1 overflow-y-auto space-y-3 pr-2">
+                            <div class="flex items-center justify-center h-full text-slate-400 text-sm font-medium">
+                                Memuat antrian...
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="max-w-7xl mx-auto px-6 mt-20 pb-20 w-full">
+        <div class="max-w-7xl mx-auto px-6 mt-32 w-full z-10 relative">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div class="p-8 bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl hover:border-emerald-100 transition-all group">
                     <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-6 group-hover:scale-110 transition-transform">
@@ -65,7 +97,7 @@
                         </svg>
                     </div>
                     <h3 class="text-xl font-bold text-slate-800 mb-2">Kasir Pintar</h3>
-                    <p class="text-slate-500 text-sm">Catat transaksi dengan cepat, hitung kembalian otomatis, dan cetak struk profesional.</p>
+                    <p class="text-slate-500 text-sm leading-relaxed">Catat transaksi dengan cepat, hitung kembalian otomatis, dan cetak struk profesional.</p>
                 </div>
 
                 <div class="p-8 bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl hover:border-emerald-100 transition-all group">
@@ -75,7 +107,7 @@
                         </svg>
                     </div>
                     <h3 class="text-xl font-bold text-slate-800 mb-2">Payroll & Gaji</h3>
-                    <p class="text-slate-500 text-sm">Hitung gaji karyawan, kelola bonus, dan cetak slip gaji digital dengan mudah.</p>
+                    <p class="text-slate-500 text-sm leading-relaxed">Hitung gaji karyawan, kelola bonus, dan cetak slip gaji digital dengan mudah.</p>
                 </div>
 
                 <div class="p-8 bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl hover:border-emerald-100 transition-all group">
@@ -85,15 +117,55 @@
                         </svg>
                     </div>
                     <h3 class="text-xl font-bold text-slate-800 mb-2">Absensi Modern</h3>
-                    <p class="text-slate-500 text-sm">Pantau kehadiran karyawan secara real-time dengan sistem shift yang fleksibel.</p>
+                    <p class="text-slate-500 text-sm leading-relaxed">Pantau kehadiran karyawan secara real-time dengan sistem shift yang fleksibel.</p>
                 </div>
             </div>
         </div>
-
-        <footer class="text-center pb-8 text-slate-400 text-xs">
-            &copy; {{ date('Y') }} Hijau Daun Barbershop System. All rights reserved.
-        </footer>
     </div>
-</body>
+    
+    <footer class="text-center py-8 text-slate-400 text-sm mt-auto relative z-10">
+        &copy; {{ date('Y') }} Hijau Daun Barbershop System. All rights reserved.
+    </footer>
 
+    <script>
+        function fetchLiveQueue() {
+            fetch('{{ route("bookings.live") }}')
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById('landing-live-queue');
+                    if(!Array.isArray(data) || data.length === 0) {
+                        container.innerHTML = '<div class="flex items-center justify-center h-full text-slate-400 text-sm font-medium italic">Belum ada antrian.</div>';
+                        return;
+                    }
+
+                    let html = '';
+                    data.forEach((booking, index) => {
+                        const isNew = index === 0;
+                        html += `
+                            <div class="p-4 rounded-2xl border transition-all ${isNew ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-100'}">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="text-xs font-bold ${isNew ? 'text-emerald-600' : 'text-slate-500'} mb-1">
+                                            ${booking.time} 
+                                            ${isNew ? '<span class="inline-block ml-1 w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>' : ''}
+                                        </p>
+                                        <p class="font-bold text-slate-800 text-base">${booking.customer_name}</p>
+                                    </div>
+                                    ${booking.assigned_to ? `<div class="text-right"><p class="text-[10px] text-slate-400 font-bold uppercase">Karyawan</p><p class="text-xs font-bold text-slate-700">${booking.assigned_to}</p></div>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    if(container.innerHTML !== html) {
+                        container.innerHTML = html;
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+
+        setInterval(fetchLiveQueue, 4000);
+        fetchLiveQueue();
+    </script>
+</body>
 </html>

@@ -13,6 +13,8 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ServiceReportController;
 
+Route::get('/live-bookings', [\App\Http\Controllers\BookingController::class, 'liveBookings'])->name('bookings.live');
+
 Route::view('/', 'welcome');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -71,11 +73,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // 8. Menu Input Kinerja (Service Reports)
     Route::get('/service-reports', [ServiceReportController::class, 'index'])->name('service-reports.index');
-    Route::post('/service-reports', [ServiceReportController::class, 'store'])->name('service-reports.store');
-    Route::delete('/service-reports/{id}', [ServiceReportController::class, 'destroy'])->name('service-reports.destroy');
+    Route::post('/service-reports', [\App\Http\Controllers\ServiceReportController::class, 'store'])->name('service-reports.store');
+    Route::post('/service-reports/store-booking', [\App\Http\Controllers\ServiceReportController::class, 'storeFromBooking'])->name('service-reports.storeFromBooking');
+    Route::delete('/service-reports/{id}', [\App\Http\Controllers\ServiceReportController::class, 'destroy'])->name('service-reports.destroy');
+    Route::get('/api/employee/pending-tasks', [\App\Http\Controllers\ServiceReportController::class, 'pendingTasksApi'])->name('api.pending-tasks');
+    
+    // Notification Polling Route
+    Route::get('/api/notifications', [DashboardController::class, 'notificationsApi'])->name('api.notifications');
+
+    // 9. Jadwal Karyawan (Hanya Lihat)
+    Route::get('/my-schedule', [ScheduleController::class, 'mySchedule'])->name('schedules.my');
 
     // KHUSUS ADMIN (Hanya Bos yang bisa akses ini)
     Route::middleware('role:admin')->group(function () {
+        Route::get('/api/admin/service-reports', [\App\Http\Controllers\ServiceReportController::class, 'adminReportsApi'])->name('api.admin.service-reports');
         // Contoh: Menu Kelola Jadwal
         Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
         Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedules.store');

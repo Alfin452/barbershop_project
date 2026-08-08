@@ -16,7 +16,6 @@
                         'busiest_days' => 'Tren Hari Sibuk',
                         'stock_movement' => 'Mutasi Stok',
                         'equipment_assets' => 'Aset Peralatan',
-                        'booking_analytics' => 'Analisis Booking',
                         'profit_loss' => 'Laba Rugi'
                     ];
                 @endphp
@@ -72,7 +71,7 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
-                                @foreach($data as $rev)
+                                @foreach($summary as $rev)
                                 <tr>
                                     <td class="px-6 py-4 font-bold">
                                         @if($isDaily)
@@ -87,6 +86,49 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <!-- Tabel Detail Transaksi (Buku Besar) -->
+                    <div class="p-6 border-t border-slate-100">
+                        <h4 class="font-bold text-lg text-slate-800 mb-4">Rincian Transaksi (Ledger)</h4>
+                        <div class="overflow-x-auto border border-slate-100 rounded-xl">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
+                                    <tr>
+                                        <th class="px-6 py-4">Tanggal & Waktu</th>
+                                        <th class="px-6 py-4">No. Invoice</th>
+                                        <th class="px-6 py-4">Pelanggan</th>
+                                        <th class="px-6 py-4">Detail Item</th>
+                                        <th class="px-6 py-4">Kasir / Admin</th>
+                                        <th class="px-6 py-4 text-right">Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50">
+                                    @forelse($data as $trx)
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-6 py-4">{{ \Carbon\Carbon::parse($trx->created_at)->translatedFormat('d M Y H:i') }}</td>
+                                        <td class="px-6 py-4 font-mono text-xs text-slate-500">{{ $trx->invoice_code }}</td>
+                                        <td class="px-6 py-4 font-bold">{{ $trx->customer->name ?? 'Pelanggan Umum' }}</td>
+                                        <td class="px-6 py-4">
+                                            <ul class="list-disc list-inside text-xs text-slate-600">
+                                                @foreach($trx->items as $item)
+                                                    <li>
+                                                        {{ $item->service->name ?? $item->product->name ?? 'Item Terhapus' }} ({{ $item->qty }}x)
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </td>
+                                        <td class="px-6 py-4">{{ $trx->user->name ?? '-' }}</td>
+                                        <td class="px-6 py-4 text-right font-bold text-emerald-600">Rp {{ number_format($trx->total_amount, 0, ',', '.') }}</td>
+                                    </tr>
+                                    @empty
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-8 text-center text-slate-500">Tidak ada transaksi pada periode ini.</td>
+                                    </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -117,21 +159,64 @@
                         <table class="w-full text-left text-sm">
                             <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
                                 <tr>
-                                    <th class="px-6 py-4">Nama</th>
-                                    <th class="px-6 py-4 text-center">Layanan</th>
-                                    <th class="px-6 py-4 text-right">Total Omzet</th>
+                                    <th class="px-6 py-4">Nama Karyawan</th>
+                                    <th class="px-6 py-4 text-center">Total Layanan Selesai</th>
+                                    <th class="px-6 py-4 text-right">Total Omzet Kinerja</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
-                                @foreach($data as $emp)
+                                @foreach($summary as $emp)
                                 <tr>
                                     <td class="px-6 py-4 font-bold">{{ $emp->user->name }}</td>
-                                    <td class="px-6 py-4 text-center">{{ $emp->total_services }} Customer</td>
+                                    <td class="px-6 py-4 text-center">{{ $emp->total_services }} Pelayanan</td>
                                     <td class="px-6 py-4 text-right font-bold text-emerald-600">Rp {{ number_format($emp->total_generated, 0, ',', '.') }}</td>
                                 </tr>
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <!-- Tabel Log Aktivitas Kinerja -->
+                    <div class="p-6 border-t border-slate-100">
+                        <h4 class="font-bold text-lg text-slate-800 mb-4">Log Aktivitas Karyawan Terperinci</h4>
+                        
+                        <div class="space-y-4">
+                            @forelse($data as $userId => $reports)
+                                @php $employeeName = $reports->first()->user->name ?? 'Karyawan (Dihapus)'; @endphp
+                                <div class="border border-slate-200 rounded-xl overflow-hidden" x-data="{ open: true }">
+                                    <div class="bg-slate-50 px-6 py-4 cursor-pointer flex justify-between items-center" @click="open = !open">
+                                        <h5 class="font-bold text-slate-800">{{ $employeeName }} <span class="text-slate-400 font-normal text-sm ml-2">({{ count($reports) }} aktivitas)</span></h5>
+                                        <svg :class="{'rotate-180': open}" class="w-5 h-5 text-slate-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                                    </div>
+                                    <div x-show="open" class="overflow-x-auto">
+                                        <table class="w-full text-left text-sm">
+                                            <thead class="bg-white text-slate-400 font-bold uppercase text-xs border-y border-slate-100">
+                                                <tr>
+                                                    <th class="px-6 py-3">Tanggal & Waktu</th>
+                                                    <th class="px-6 py-3">Pelanggan</th>
+                                                    <th class="px-6 py-3">Layanan yang Diberikan</th>
+                                                    <th class="px-6 py-3 text-right">Nilai / Omzet</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-slate-50 bg-white">
+                                                @foreach($reports as $rep)
+                                                <tr class="hover:bg-slate-50">
+                                                    <td class="px-6 py-3">{{ \Carbon\Carbon::parse($rep->verified_at)->translatedFormat('d M Y H:i') }}</td>
+                                                    <td class="px-6 py-3 font-medium">{{ $rep->booking->customer->name ?? 'Pelanggan Umum' }}</td>
+                                                    <td class="px-6 py-3">{{ $rep->service->name ?? 'Layanan Dihapus' }}</td>
+                                                    <td class="px-6 py-3 text-right text-emerald-600 font-bold">Rp {{ number_format($rep->price, 0, ',', '.') }}</td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="text-center py-8 text-slate-500 border border-slate-200 rounded-xl bg-slate-50">
+                                    Tidak ada catatan kinerja pada periode ini.
+                                </div>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
 
@@ -139,25 +224,28 @@
                 <div>
                     <div class="p-6 border-b border-slate-100 bg-emerald-50/50 flex flex-col md:flex-row gap-4 justify-between items-center">
                         <div>
-                            <h3 class="font-bold text-lg text-slate-800">Stok Barang</h3>
-                            <p class="text-xs text-slate-500">Menampilkan {{ count($data) }} Barang.</p>
+                            <h3 class="font-bold text-lg text-slate-800">Kartu Stok Historis</h3>
+                            <p class="text-xs text-slate-500">Periode: {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}</p>
                         </div>
                         <div class="flex flex-col sm:flex-row items-center gap-2">
-                            <form action="{{ route('reports.index') }}" method="GET" class="flex items-center gap-2">
+                            <form action="{{ route('reports.index') }}" method="GET" class="flex items-center gap-2 flex-wrap">
                                 <input type="hidden" name="tab" value="stok">
-                                <select name="stock_status" class="text-sm border-slate-200 rounded-lg py-1.5">
+                                <input type="text" name="start_date" value="{{ $startDate }}" class="report-datepicker text-sm border-slate-200 rounded-lg w-28 py-1.5" placeholder="Start">
+                                <span class="text-slate-400 text-sm">-</span>
+                                <input type="text" name="end_date" value="{{ $endDate }}" class="report-datepicker text-sm border-slate-200 rounded-lg w-28 py-1.5" placeholder="End">
+                                <select name="stock_status" class="text-sm border-slate-200 rounded-lg py-1.5 w-32">
                                     <option value="semua" {{ $status === 'semua' ? 'selected' : '' }}>Semua Stok</option>
-                                    <option value="menipis" {{ $status === 'menipis' ? 'selected' : '' }}>Menipis (1-5)</option>
-                                    <option value="habis" {{ $status === 'habis' ? 'selected' : '' }}>Habis (0)</option>
+                                    <option value="menipis" {{ $status === 'menipis' ? 'selected' : '' }}>Sisa Menipis (1-5)</option>
+                                    <option value="habis" {{ $status === 'habis' ? 'selected' : '' }}>Sisa Habis (0)</option>
                                 </select>
-                                <select name="sort_by" class="text-sm border-slate-200 rounded-lg py-1.5">
+                                <select name="sort_by" class="text-sm border-slate-200 rounded-lg py-1.5 w-28">
                                     <option value="lowest" {{ $sort === 'lowest' ? 'selected' : '' }}>Terendah</option>
                                     <option value="highest" {{ $sort === 'highest' ? 'selected' : '' }}>Tertinggi</option>
                                     <option value="name" {{ $sort === 'name' ? 'selected' : '' }}>A-Z</option>
                                 </select>
                                 <button type="submit" class="px-3 py-1.5 bg-slate-800 text-white text-xs font-bold rounded-lg shadow hover:bg-slate-700 transition">Urutkan</button>
                             </form>
-                            <a href="{{ route('reports.print', ['type' => 'stok', 'stock_status' => $status, 'sort_by' => $sort]) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow hover:bg-emerald-700 transition">
+                            <a href="{{ route('reports.print', ['type' => 'stok', 'start_date' => $startDate, 'end_date' => $endDate, 'stock_status' => $status, 'sort_by' => $sort]) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow hover:bg-emerald-700 transition mt-2 sm:mt-0">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                                 </svg>
@@ -170,16 +258,20 @@
                             <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
                                 <tr>
                                     <th class="px-6 py-4">Barang</th>
-                                    <th class="px-6 py-4 text-right">Harga</th>
-                                    <th class="px-6 py-4 text-center">Stok Sisa</th>
+                                    <th class="px-6 py-4 text-center">Stok Awal</th>
+                                    <th class="px-6 py-4 text-center text-emerald-600">Masuk (In)</th>
+                                    <th class="px-6 py-4 text-center text-red-500">Keluar (Out)</th>
+                                    <th class="px-6 py-4 text-center">Stok Akhir</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
                                 @foreach($data as $stock)
                                 <tr>
                                     <td class="px-6 py-4 font-bold">{{ $stock->name }}</td>
-                                    <td class="px-6 py-4 text-right">Rp {{ number_format($stock->price, 0, ',', '.') }}</td>
-                                    <td class="px-6 py-4 text-center {{ $stock->stock <= 5 ? 'text-red-500 font-bold' : '' }}">{{ $stock->stock }}</td>
+                                    <td class="px-6 py-4 text-center text-slate-400">{{ $stock->opening_stock }}</td>
+                                    <td class="px-6 py-4 text-center text-emerald-600 font-bold">+{{ $stock->in_stock }}</td>
+                                    <td class="px-6 py-4 text-center text-red-500 font-bold">-{{ $stock->out_stock }}</td>
+                                    <td class="px-6 py-4 text-center font-black text-lg {{ $stock->closing_stock <= 5 ? 'text-red-500' : 'text-slate-800' }}">{{ $stock->closing_stock }}</td>
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -216,17 +308,17 @@
                             <table class="w-full text-left text-sm">
                                 <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
                                     <tr>
+                                        <th class="px-6 py-4 w-16 text-center">#</th>
                                         <th class="px-6 py-4">Layanan</th>
                                         <th class="px-6 py-4 text-center">Jumlah Dipesan</th>
-                                        <th class="px-6 py-4 text-right">Total Pendapatan</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-50">
-                                    @foreach($data as $item)
+                                    @foreach($data as $index => $item)
                                     <tr>
+                                        <td class="px-6 py-4 text-center font-bold text-slate-400">{{ $index + 1 }}</td>
                                         <td class="px-6 py-4 font-bold">{{ $item->service->name ?? 'Layanan Terhapus' }}</td>
                                         <td class="px-6 py-4 text-center">{{ $item->total_qty }}x</td>
-                                        <td class="px-6 py-4 text-right font-bold text-emerald-600">Rp {{ number_format($item->total_revenue, 0, ',', '.') }}</td>
                                     </tr>
                                     @endforeach
                                     @if(count($data) === 0)
@@ -270,10 +362,12 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
-                                @foreach($data as $cust)
+                                @foreach($data as $index => $cust)
                                 <tr>
+                                    <td class="px-6 py-4 text-center font-bold text-slate-400">{{ $index + 1 }}</td>
                                     <td class="px-6 py-4 font-bold">{{ $cust->customer->name ?? 'Pelanggan Umum' }}</td>
                                     <td class="px-6 py-4">{{ $cust->customer->phone ?? '-' }}</td>
+                                    <td class="px-6 py-4 text-xs text-slate-500">{{ $cust->customer->address ?? '-' }}</td>
                                     <td class="px-6 py-4 text-center font-bold">{{ $cust->total_visits }}x</td>
                                     <td class="px-6 py-4 text-right font-bold text-emerald-600">Rp {{ number_format($cust->total_spent, 0, ',', '.') }}</td>
                                 </tr>
@@ -383,10 +477,17 @@
                     <div class="p-6 border-b border-slate-100 bg-emerald-50/50 flex flex-col md:flex-row gap-4 justify-between items-center">
                         <div>
                             <h3 class="font-bold text-lg text-slate-800">Kondisi Aset Peralatan</h3>
-                            <p class="text-xs text-slate-500">Statistik Peralatan Barbershop.</p>
+                            <p class="text-xs text-slate-500">Berdasarkan tanggal penambahan: {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}</p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('reports.print', ['type' => 'equipment_assets']) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow hover:bg-emerald-700 transition">
+                        <div class="flex flex-col sm:flex-row items-center gap-2">
+                            <form action="{{ route('reports.index') }}" method="GET" class="flex items-center gap-2 flex-wrap">
+                                <input type="hidden" name="tab" value="equipment_assets">
+                                <input type="text" name="start_date" value="{{ $startDate }}" class="report-datepicker text-sm border-slate-200 rounded-lg w-28 py-1.5" placeholder="Start">
+                                <span class="text-slate-400 text-sm">-</span>
+                                <input type="text" name="end_date" value="{{ $endDate }}" class="report-datepicker text-sm border-slate-200 rounded-lg w-28 py-1.5" placeholder="End">
+                                <button type="submit" class="px-3 py-1.5 bg-slate-800 text-white text-xs font-bold rounded-lg shadow hover:bg-slate-700 transition">Filter</button>
+                            </form>
+                            <a href="{{ route('reports.print', ['type' => 'equipment_assets', 'start_date' => $startDate, 'end_date' => $endDate]) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow hover:bg-emerald-700 transition">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg> Cetak PDF
                             </a>
                         </div>
@@ -404,7 +505,7 @@
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-50">
-                                    @foreach($data as $eq)
+                                    @foreach($summary as $eq)
                                     <tr>
                                         <td class="px-6 py-4 font-bold">{{ $eq->condition }}</td>
                                         <td class="px-6 py-4 text-center font-bold">{{ $eq->total_qty }} Item</td>
@@ -414,54 +515,51 @@
                             </table>
                         </div>
                     </div>
-                </div>
 
-                @elseif($tab === 'booking_analytics')
-                <!-- Booking Analytics Tab -->
-                <div>
-                    <div class="p-6 border-b border-slate-100 bg-emerald-50/50 flex flex-col md:flex-row gap-4 justify-between items-center">
-                        <div>
-                            <h3 class="font-bold text-lg text-slate-800">Analisis Keberhasilan Booking</h3>
-                            <p class="text-xs text-slate-500">Periode: {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}</p>
+                    <!-- Tabel Detail Aset Peralatan -->
+                    <div class="p-6 border-t border-slate-100">
+                        <h4 class="font-bold text-lg text-slate-800 mb-4">Rincian Aset Peralatan</h4>
+                        <div class="overflow-x-auto border border-slate-100 rounded-xl">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
+                                    <tr>
+                                        <th class="px-6 py-4 w-16 text-center">#</th>
+                                        <th class="px-6 py-4">Nama Barang</th>
+                                        <th class="px-6 py-4">Kategori / Merek</th>
+                                        <th class="px-6 py-4 text-center">Jumlah</th>
+                                        <th class="px-6 py-4 text-center">Kondisi</th>
+                                        <th class="px-6 py-4">Catatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50">
+                                    @forelse($data as $index => $item)
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-6 py-4 text-center font-bold text-slate-400">{{ $index + 1 }}</td>
+                                        <td class="px-6 py-4 font-bold">{{ $item->name }}</td>
+                                        <td class="px-6 py-4 text-slate-500">
+                                            {{ $item->category->name ?? 'Tanpa Kategori' }}
+                                            @if($item->brand) <br><span class="text-xs text-slate-400 border border-slate-200 rounded px-1">{{ $item->brand }}</span> @endif
+                                        </td>
+                                        <td class="px-6 py-4 text-center font-medium">{{ $item->qty }}</td>
+                                        <td class="px-6 py-4 text-center">
+                                            @if(strtolower($item->condition) == 'baik')
+                                                <span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded text-xs font-bold">{{ $item->condition }}</span>
+                                            @elseif(strtolower($item->condition) == 'rusak')
+                                                <span class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-bold">{{ $item->condition }}</span>
+                                            @else
+                                                <span class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-xs font-bold">{{ $item->condition }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 text-xs text-slate-500">{{ Str::limit($item->description ?? '-', 50) }}</td>
+                                    </tr>
+                                    @empty
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-8 text-center text-slate-500">Tidak ada data aset pada periode ini.</td>
+                                    </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
                         </div>
-                        <div class="flex flex-col sm:flex-row items-center gap-2">
-                            <form action="{{ route('reports.index') }}" method="GET" class="flex items-center gap-2">
-                                <input type="hidden" name="tab" value="booking_analytics">
-                                <input type="text" name="start_date" value="{{ $startDate }}" class="report-datepicker text-sm border-slate-200 rounded-lg w-28 py-1.5" placeholder="Start">
-                                <span class="text-slate-400 text-sm">-</span>
-                                <input type="text" name="end_date" value="{{ $endDate }}" class="report-datepicker text-sm border-slate-200 rounded-lg w-28 py-1.5" placeholder="End">
-                                <button type="submit" class="px-3 py-1.5 bg-slate-800 text-white text-xs font-bold rounded-lg shadow hover:bg-slate-700 transition">Filter</button>
-                            </form>
-                            <a href="{{ route('reports.print', ['type' => 'booking_analytics', 'start_date' => $startDate, 'end_date' => $endDate]) }}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow hover:bg-emerald-700 transition">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg> Cetak PDF
-                            </a>
-                        </div>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
-                            <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
-                                <tr>
-                                    <th class="px-6 py-4">Status Booking</th>
-                                    <th class="px-6 py-4 text-center">Total Reservasi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-50">
-                                @foreach($data as $b)
-                                <tr>
-                                    <td class="px-6 py-4 font-bold">
-                                        @if($b->status === 'Pending')
-                                            <span class="text-yellow-600">Menunggu (Pending)</span>
-                                        @elseif($b->status === 'Confirmed')
-                                            <span class="text-emerald-600">Selesai (Confirmed)</span>
-                                        @else
-                                            <span class="text-red-500">Dibatalkan (Cancelled)</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 text-center font-bold">{{ $b->total }}</td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
                     </div>
                 </div>
 
@@ -501,6 +599,67 @@
                                 <h3 class="text-3xl font-black {{ $data['profit'] >= 0 ? 'text-blue-700' : 'text-orange-700' }}">Rp {{ number_format($data['profit'], 0, ',', '.') }}</h3>
                             </div>
                         </div>
+
+                        <!-- Detail Laba Rugi -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <!-- Tabel Rincian Pendapatan -->
+                            <div class="border border-slate-100 rounded-xl overflow-hidden">
+                                <div class="bg-emerald-50 px-6 py-4 border-b border-emerald-100">
+                                    <h4 class="font-bold text-emerald-800">Rincian Pendapatan (Omzet)</h4>
+                                </div>
+                                <div class="overflow-x-auto max-h-96">
+                                    <table class="w-full text-left text-sm">
+                                        <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs sticky top-0">
+                                            <tr>
+                                                <th class="px-6 py-3">Tanggal</th>
+                                                <th class="px-6 py-3">Sumber Pendapatan</th>
+                                                <th class="px-6 py-3 text-right">Nominal</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-50">
+                                            @forelse($data['revenue_details'] as $rev)
+                                            <tr class="hover:bg-slate-50">
+                                                <td class="px-6 py-3 text-xs text-slate-500">{{ \Carbon\Carbon::parse($rev->created_at)->translatedFormat('d M Y') }}</td>
+                                                <td class="px-6 py-3 font-bold">{{ $rev->customer->name ?? 'Pelanggan Umum' }} <br><span class="text-xs font-normal text-slate-400">{{ $rev->invoice_code }}</span></td>
+                                                <td class="px-6 py-3 text-right font-bold text-emerald-600">Rp {{ number_format($rev->total_amount, 0, ',', '.') }}</td>
+                                            </tr>
+                                            @empty
+                                            <tr><td colspan="3" class="px-6 py-6 text-center text-slate-500">Tidak ada data pendapatan.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Tabel Rincian Pengeluaran -->
+                            <div class="border border-slate-100 rounded-xl overflow-hidden">
+                                <div class="bg-red-50 px-6 py-4 border-b border-red-100">
+                                    <h4 class="font-bold text-red-800">Rincian Pengeluaran</h4>
+                                </div>
+                                <div class="overflow-x-auto max-h-96">
+                                    <table class="w-full text-left text-sm">
+                                        <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs sticky top-0">
+                                            <tr>
+                                                <th class="px-6 py-3">Tanggal</th>
+                                                <th class="px-6 py-3">Keterangan</th>
+                                                <th class="px-6 py-3 text-right">Nominal</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-50">
+                                            @forelse($data['expense_details'] as $exp)
+                                            <tr class="hover:bg-slate-50">
+                                                <td class="px-6 py-3 text-xs text-slate-500">{{ \Carbon\Carbon::parse($exp->date)->translatedFormat('d M Y') }}</td>
+                                                <td class="px-6 py-3 font-bold">{{ $exp->description ?? 'Pengeluaran Operasional' }}</td>
+                                                <td class="px-6 py-3 text-right font-bold text-red-600">Rp {{ number_format($exp->amount, 0, ',', '.') }}</td>
+                                            </tr>
+                                            @empty
+                                            <tr><td colspan="3" class="px-6 py-6 text-center text-slate-500">Tidak ada data pengeluaran.</td></tr>
+                                            @endforelse
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 @endif
@@ -520,13 +679,13 @@
                                 },
                                 options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
                             });
-                        @elseif($tab === 'equipment_assets' && count($data) > 0)
+                        @elseif($tab === 'equipment_assets' && count($summary) > 0)
                             new Chart(document.getElementById('equipmentChart'), {
                                 type: 'pie',
                                 data: {
-                                    labels: {!! json_encode($data->pluck('condition')) !!},
+                                    labels: {!! json_encode($summary->pluck('condition')) !!},
                                     datasets: [{
-                                        data: {!! json_encode($data->pluck('total_qty')) !!},
+                                        data: {!! json_encode($summary->pluck('total_qty')) !!},
                                         backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
                                     }]
                                 },
