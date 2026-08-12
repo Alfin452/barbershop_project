@@ -23,9 +23,21 @@
                 <div id="pending-tasks-container">
                     @include('service_reports._pending_tasks')
                 </div>
-            @else
-                <h3 class="text-lg font-black text-slate-800 mb-4">Riwayat Kinerja</h3>
             @endif
+
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 {{ Auth::user()->role !== 'admin' ? 'mt-8' : '' }}">
+                <h3 class="text-lg font-black text-slate-800">Riwayat Kinerja</h3>
+                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <input type="text" id="searchReport" placeholder="{{ Auth::user()->role === 'admin' ? 'Cari Karyawan...' : 'Cari Layanan/Pelanggan...' }}" class="border-slate-200 rounded-xl text-sm focus:border-emerald-500 focus:ring-emerald-500 w-full sm:w-48">
+                    <select id="statusFilter" class="border-slate-200 rounded-xl text-sm focus:border-emerald-500 focus:ring-emerald-500 w-full sm:w-auto">
+                        <option value="">Semua Status</option>
+                        <option value="pending">Menunggu</option>
+                        <option value="verified">Disetujui</option>
+                        <option value="rejected">Ditolak</option>
+                    </select>
+                    <input type="text" id="dateFilter" placeholder="Pilih Tanggal..." class="report-datepicker bg-white border-slate-200 rounded-xl text-sm focus:border-emerald-500 focus:ring-emerald-500 w-full sm:w-auto">
+                </div>
+            </div>
 
             <div id="admin-reports-container">
                 @include('service_reports._admin_reports_table')
@@ -136,7 +148,13 @@
         @if(Auth::user()->role === 'admin')
         // AJAX Polling for Admin Service Reports
         function fetchAdminReports() {
-            fetch('{{ route("api.admin.service-reports") }}', {
+            const search = document.getElementById('searchReport') ? document.getElementById('searchReport').value : '';
+            const status = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : '';
+            const date = document.getElementById('dateFilter') ? document.getElementById('dateFilter').value : '';
+            
+            const params = new URLSearchParams({ search, status, date });
+
+            fetch(`{{ route("api.admin.service-reports") }}?${params.toString()}`, {
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest'
@@ -161,6 +179,15 @@
         }
 
         setInterval(fetchAdminReports, 5000);
+
+        // Trigger fetch immediately when filters change
+        ['searchReport', 'statusFilter', 'dateFilter'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', fetchAdminReports);
+                el.addEventListener('change', fetchAdminReports);
+            }
+        });
         @else
         // AJAX Polling for Employee Pending Tasks
         function fetchPendingTasks() {
@@ -187,7 +214,46 @@
                 .catch(error => console.error('Error fetching tasks:', error));
         }
 
+        function fetchEmployeeReports() {
+            const search = document.getElementById('searchReport') ? document.getElementById('searchReport').value : '';
+            const status = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : '';
+            const date = document.getElementById('dateFilter') ? document.getElementById('dateFilter').value : '';
+            
+            const params = new URLSearchParams({ search, status, date });
+
+            fetch(`{{ route("api.employee.service-reports") }}?${params.toString()}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => {
+                    if(response.ok) return response.json();
+                    throw new Error('Not authorized');
+                })
+                .then(data => {
+                    if(data.html) {
+                        const container = document.getElementById('admin-reports-container');
+                        if(container.innerHTML !== data.html) {
+                            if(!document.body.classList.contains('swal2-shown')) {
+                                container.innerHTML = data.html;
+                            }
+                        }
+                    }
+                })
+                .catch(error => console.error('Error fetching employee reports:', error));
+        }
+
         setInterval(fetchPendingTasks, 5000); // Check every 5 seconds
+
+        // Trigger fetch immediately when filters change
+        ['searchReport', 'statusFilter', 'dateFilter'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', fetchEmployeeReports);
+                el.addEventListener('change', fetchEmployeeReports);
+            }
+        });
         @endif
     </script>
 </x-app-layout>

@@ -57,6 +57,7 @@
                     </div>
                 </div>
 
+                @if(Auth::user()->role !== 'owner')
                 <div class="bg-slate-900 p-6 rounded-3xl shadow-lg shadow-slate-200 relative overflow-hidden text-white flex flex-col justify-center items-start">
                     <div class="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
                     <h3 class="font-bold text-lg mb-1 relative z-10">Menu Cepat</h3>
@@ -78,6 +79,7 @@
                         </a>
                     </div>
                 </div>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -85,7 +87,9 @@
                 <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center">
                         <h3 class="font-bold text-slate-800">Transaksi Terakhir</h3>
+                        @if(Auth::user()->role !== 'owner')
                         <a href="{{ route('transactions.index') }}" class="text-xs font-bold text-emerald-600 hover:text-emerald-700">Lihat Semua →</a>
+                        @endif
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">

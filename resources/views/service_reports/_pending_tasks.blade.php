@@ -15,7 +15,7 @@
                 <div class="flex justify-between items-start mb-3">
                     <div>
                         <p class="text-xs font-bold {{ $isFuture ? 'text-slate-500' : 'text-emerald-600' }}">
-                            {{ \Carbon\Carbon::parse($pb->booking_time)->translatedFormat('d M Y, H:i') }} WITA
+                            {{ \Carbon\Carbon::parse($pb->booking_time)->translatedFormat('d F Y, H:i') }} WITA
                         </p>
                         <h4 class="text-lg font-black text-slate-800 mt-1">{{ $pb->customer_name }}</h4>
                     </div>
@@ -65,8 +65,4 @@
             </div>
         @endforeach
     </div>
-    
-    <h3 class="text-lg font-black text-slate-800 mt-8 mb-4">Riwayat Kinerja</h3>
-@else
-    <h3 class="text-lg font-black text-slate-800 mb-4">Riwayat Kinerja</h3>
 @endif

@@ -19,7 +19,7 @@
         
         <div class="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="text-center md:text-left">
-                <p class="text-emerald-100 font-medium mb-1 tracking-wide uppercase text-sm">Status Hari Ini ({{ \Carbon\Carbon::now()->translatedFormat('d M Y') }})</p>
+                <p class="text-emerald-100 font-medium mb-1 tracking-wide uppercase text-sm">Status Hari Ini ({{ \Carbon\Carbon::now()->translatedFormat('d F Y') }})</p>
                 @if($todaySchedule)
                     <h2 class="text-3xl md:text-4xl font-black mb-2">{{ $todaySchedule->shift->name }}</h2>
                     <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl text-sm font-bold">

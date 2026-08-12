@@ -47,6 +47,7 @@ class DatabaseSeeder extends Seeder
             ServiceSeeder::class,
             ProductSeeder::class,
             EquipmentSeeder::class,
+            OwnerSeeder::class,
         ]);
     }
 }

@@ -62,7 +62,11 @@
                                 <td class="px-6 py-4 text-center">
                                     @if($user->role == 'admin')
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                                        👑 OWNER / ADMIN
+                                        👑 ADMIN
+                                    </span>
+                                    @elseif($user->role == 'owner')
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+                                        💎 OWNER
                                     </span>
                                     @else
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
@@ -113,7 +117,8 @@
                                                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Jabatan</label>
                                                         <select name="role" class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium text-slate-700">
                                                             <option value="employee" {{ $user->role == 'employee' ? 'selected' : '' }}>Karyawan</option>
-                                                            <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Admin / Owner</option>
+                                                            <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Admin</option>
+                                                            <option value="owner" {{ $user->role == 'owner' ? 'selected' : '' }}>Owner (Monitoring)</option>
                                                         </select>
                                                     </div>
                                                     <div class="pt-4 border-t border-slate-100">
@@ -165,7 +170,8 @@
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Jabatan</label>
                         <select name="role" class="w-full rounded-xl border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 font-medium text-slate-700">
                             <option value="employee">Karyawan</option>
-                            <option value="admin">Admin / Owner</option>
+                            <option value="admin">Admin</option>
+                            <option value="owner">Owner (Monitoring)</option>
                         </select>
                     </div>
                     <div class="grid grid-cols-2 gap-4">

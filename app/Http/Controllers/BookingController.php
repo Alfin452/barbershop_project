@@ -21,7 +21,7 @@ class BookingController extends Controller
                   ->orWhere('customer_phone', 'like', '%' . $request->search . '%');
         }
 
-        $bookings = $query->orderBy('booking_time', 'asc')->paginate(15);
+        $bookings = $query->orderBy('created_at', 'desc')->paginate(15);
         $services = Service::orderBy('name')->get();
         $products = \App\Models\Product::orderBy('name')->get();
         $users = \App\Models\User::whereIn('role', ['karyawan', 'employee'])->orderBy('name')->get();
@@ -90,7 +90,7 @@ class BookingController extends Controller
                     'id' => $booking->id,
                     'customer_name' => $booking->customer_name,
                     'assigned_to' => $booking->user ? $booking->user->name : 'N/A',
-                    'time' => \Carbon\Carbon::parse($booking->booking_time)->translatedFormat('d M Y, H:i') . ' WITA',
+                    'time' => \Carbon\Carbon::parse($booking->booking_time)->translatedFormat('d F Y, H:i') . ' WITA',
                     'items_count' => count($services) + count($products),
                 ];
             });

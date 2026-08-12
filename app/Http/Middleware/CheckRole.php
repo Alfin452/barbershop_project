@@ -14,7 +14,7 @@ class CheckRole
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, ...$roles): Response
     {
         // 1. Cek apakah user sudah login
         if (!Auth::check()) {
@@ -22,9 +22,8 @@ class CheckRole
         }
 
         // 2. Cek apakah role user SESUAI dengan yang diminta route
-        // Contoh: middleware('role:admin') -> $role = 'admin'
-        if (Auth::user()->role !== $role) {
-            abort(403, 'AKSES DITOLAK: Anda bukan ' . ucfirst($role));
+        if (!in_array(Auth::user()->role, $roles)) {
+            abort(403, 'AKSES DITOLAK: Anda bukan ' . implode(' / ', $roles));
         }
 
         return $next($request);

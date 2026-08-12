@@ -21,15 +21,20 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login', ['role' => 'admin', 'postUrl' => route('admin.login')]);
     }
 
+    public function createOwner(): View
+    {
+        return view('auth.login', ['role' => 'owner', 'postUrl' => route('owner.login')]);
+    }
+
     public function storeKaryawan(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
-        if (Auth::user()->role === 'admin') {
+        if (Auth::user()->role !== 'employee') {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return redirect()->route('login')->withErrors(['email' => 'Akun Anda terdaftar sebagai Admin. Silakan login melalui Portal Admin.']);
+            return redirect()->route('login')->withErrors(['email' => 'Akun Anda bukan Karyawan. Silakan login melalui Portal yang sesuai.']);
         }
 
         $request->session()->regenerate();
@@ -45,7 +50,23 @@ class AuthenticatedSessionController extends Controller
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return redirect()->route('admin.login')->withErrors(['email' => 'Halaman ini khusus Admin. Silakan login melalui Portal Karyawan.']);
+            return redirect()->route('admin.login')->withErrors(['email' => 'Halaman ini khusus Admin. Silakan login melalui Portal Karyawan atau Portal Owner.']);
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    public function storeOwner(LoginRequest $request): RedirectResponse
+    {
+        $request->authenticate();
+
+        if (Auth::user()->role !== 'owner') {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('owner.login')->withErrors(['email' => 'Halaman ini khusus Owner. Silakan login melalui Portal yang sesuai.']);
         }
 
         $request->session()->regenerate();

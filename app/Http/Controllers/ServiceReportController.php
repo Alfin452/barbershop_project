@@ -9,15 +9,49 @@ use Illuminate\Support\Facades\Auth;
 
 class ServiceReportController extends Controller
 {
-    public function index()
+    private function buildReportQuery(Request $request, $userId = null)
+    {
+        $query = ServiceReport::with(['user', 'booking', 'service', 'verifier']);
+
+        if ($userId) {
+            $query->where('user_id', $userId);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('date')) {
+            $query->whereDate('created_at', $request->date);
+        }
+
+        if ($request->filled('search')) {
+            $searchTerm = $request->search;
+            $query->where(function($q) use ($searchTerm) {
+                $q->whereHas('user', function ($q2) use ($searchTerm) {
+                    $q2->where('name', 'like', "%{$searchTerm}%");
+                })
+                ->orWhereHas('booking', function ($q2) use ($searchTerm) {
+                    $q2->where('customer_name', 'like', "%{$searchTerm}%");
+                })
+                ->orWhereHas('service', function ($q2) use ($searchTerm) {
+                    $q2->where('name', 'like', "%{$searchTerm}%");
+                });
+            });
+        }
+
+        return $query;
+    }
+
+    public function index(Request $request)
     {
         $user = Auth::user();
         $pending_bookings = collect();
+        
         if ($user->role === 'admin') {
-            $reports = ServiceReport::with(['user', 'booking', 'service', 'verifier'])->orderBy('created_at', 'desc')->take(100)->get();
+            $reports = $this->buildReportQuery($request)->orderBy('created_at', 'desc')->take(100)->get();
         } else {
-            $reports = ServiceReport::with(['booking', 'service', 'verifier'])
-                ->where('user_id', $user->id)
+            $reports = $this->buildReportQuery($request, $user->id)
                 ->orderBy('created_at', 'desc')
                 ->take(100)
                 ->get();
@@ -48,11 +82,20 @@ class ServiceReportController extends Controller
         return response()->json(['html' => $html, 'count' => $pending_bookings->count()]);
     }
 
-    public function adminReportsApi()
+    public function adminReportsApi(Request $request)
     {
         if (Auth::user()->role !== 'admin') return response()->json(['html' => '']);
         
-        $reports = ServiceReport::with(['user', 'booking', 'service', 'verifier'])->orderBy('created_at', 'desc')->take(100)->get();
+        $reports = $this->buildReportQuery($request)->orderBy('created_at', 'desc')->take(100)->get();
+        
+        $html = view('service_reports._admin_reports_table', compact('reports'))->render();
+        return response()->json(['html' => $html]);
+    }
+
+    public function employeeReportsApi(Request $request)
+    {
+        $user = Auth::user();
+        $reports = $this->buildReportQuery($request, $user->id)->orderBy('created_at', 'desc')->take(100)->get();
         
         $html = view('service_reports._admin_reports_table', compact('reports'))->render();
         return response()->json(['html' => $html]);

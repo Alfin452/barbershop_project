@@ -18,6 +18,7 @@
                 <span class="mx-3 font-medium text-sm">Dashboard</span>
             </a>
 
+            @if(Auth::user()->role !== 'owner')
             <div x-data="{ open: {{ request()->routeIs('categories.*') || request()->routeIs('services.*') || request()->routeIs('products.*') || request()->routeIs('equipments.*') || request()->routeIs('users.*') ? 'true' : 'false' }} }" class="space-y-1">
                 <button @click="open = !open" type="button" class="flex items-center justify-between w-full px-4 py-3 transition-all duration-200 rounded-xl group text-emerald-300 hover:bg-emerald-800/50 hover:text-white">
                     <div class="flex items-center">
@@ -115,6 +116,7 @@
                 </svg>
                 <span class="mx-3 font-medium text-sm">{{ Auth::user()->role === 'admin' ? 'Verifikasi Kinerja' : 'Input Pekerjaan' }}</span>
             </a>
+            @endif
 
             @if(Auth::user()->role === 'admin')
             <div class="mt-8 mb-2 text-[10px] font-bold text-emerald-500 uppercase px-4 tracking-widest opacity-80">Admin Area</div>
@@ -125,7 +127,9 @@
                 </svg>
                 <span class="mx-3 font-medium text-sm">Atur Jadwal</span>
             </a>
+            @endif
 
+            @if(in_array(Auth::user()->role, ['admin', 'owner']))
             <div x-data="{ open: {{ request()->routeIs('reports.*') ? 'true' : 'false' }} }" class="space-y-1 mt-2">
                 <button @click="open = !open" type="button" class="flex items-center justify-between w-full px-4 py-3 transition-all duration-200 rounded-xl group text-emerald-300 hover:bg-emerald-800/50 hover:text-white">
                     <div class="flex items-center">

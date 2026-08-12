@@ -25,6 +25,10 @@ Route::middleware('guest')->group(function () {
         ->name('admin.login');
     Route::post('admin/login', [AuthenticatedSessionController::class, 'storeAdmin']);
 
+    Route::get('owner/login', [AuthenticatedSessionController::class, 'createOwner'])
+        ->name('owner.login');
+    Route::post('owner/login', [AuthenticatedSessionController::class, 'storeOwner']);
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 

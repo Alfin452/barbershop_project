@@ -63,8 +63,8 @@
                             @forelse($bookings as $booking)
                             <tr class="hover:bg-slate-50 transition-colors group">
                                 <td class="px-6 py-4">
-                                    <div class="font-bold text-slate-800">{{ $booking->booking_time->format('d M Y') }}</div>
-                                    <div class="text-sm text-emerald-600 font-semibold">{{ $booking->booking_time->format('H:i') }} WITA</div>
+                                    <div class="font-bold text-slate-800">{{ $booking->booking_time->translatedFormat('d F Y') }}</div>
+                                    <div class="text-sm text-emerald-600 font-semibold">{{ $booking->booking_time->translatedFormat('H:i') }} WITA</div>
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="font-bold text-slate-700">{{ $booking->customer_name }}</div>

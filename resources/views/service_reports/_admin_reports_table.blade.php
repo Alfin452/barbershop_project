@@ -17,8 +17,8 @@
                 @forelse($reports as $report)
                     <tr class="hover:bg-slate-50 transition-colors group">
                         <td class="px-6 py-4">
-                            <div class="font-bold text-slate-800">{{ $report->created_at->format('d M Y') }}</div>
-                            <div class="text-sm text-emerald-600 font-semibold">{{ $report->created_at->format('H:i') }} WIB</div>
+                            <div class="font-bold text-slate-800">{{ $report->created_at->translatedFormat('d F Y') }}</div>
+                            <div class="text-sm text-emerald-600 font-semibold">{{ $report->created_at->format('H:i') }} WITA</div>
                         </td>
                         @if(Auth::user()->role === 'admin')
                         <td class="px-6 py-4">
