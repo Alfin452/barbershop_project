@@ -174,10 +174,22 @@
 
                 <div>
                     <h2 class="text-3xl font-black text-slate-900 tracking-tight">
-                        {{ $role === 'admin' ? 'Portal Admin' : 'Portal Karyawan' }}
+                        @if($role === 'admin')
+                            Portal Admin
+                        @elseif($role === 'owner')
+                            Portal Owner
+                        @else
+                            Portal Karyawan
+                        @endif
                     </h2>
                     <p class="mt-2 text-sm text-slate-500">
-                        {{ $role === 'admin' ? 'Silakan masukkan akun administrator Anda.' : 'Silakan masukkan akun karyawan Anda.' }}
+                        @if($role === 'admin')
+                            Silakan masukkan akun administrator Anda.
+                        @elseif($role === 'owner')
+                            Silakan masukkan akun Owner Anda untuk memantau bisnis.
+                        @else
+                            Silakan masukkan akun karyawan Anda.
+                        @endif
                     </p>
                 </div>
 
